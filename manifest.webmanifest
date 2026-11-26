@@ -1,0 +1,19 @@
+{
+  "name": "کێڵگەی کوردستان",
+  "short_name": "کێڵگەی کوردستان",
+  "description": "یاری کێڵگەداری سێڕەهەندی کوردستانی بۆ فێربوونی کشتوکاڵی دروست",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ckb",
+  "background_color": "#1a0a00",
+  "theme_color": "#1a2f0a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

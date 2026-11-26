@@ -1,0 +1,2641 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+  <meta name="theme-color" content="#1a2f0a"/>
+  <link rel="manifest" href="./manifest.webmanifest"/>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml"/>
+  <title>کێڵگەی کوردستان</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{background:#121824;font-family:'Segoe UI',Tahoma,Arial,sans-serif;overflow:hidden;touch-action:none;user-select:none;}
+    #game-canvas{display:block;width:100vw;height:100vh;}
+
+    /* ══════════ SPLASH ══════════ */
+    #splash{position:fixed;inset:0;background:radial-gradient(circle at 50% 35%,#1e5631 0%,#122b18 55%,#2b1808 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:200;transition:opacity .65s;padding:20px;}
+    #splash.hidden{opacity:0;pointer-events:none;}
+    #splash-art{font-size:70px;margin-bottom:12px;animation:float 3s ease-in-out infinite;}
+    @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+    #splash-title{font-size:clamp(30px,7vw,52px);font-weight:bold;color:#FFD700;text-shadow:0 4px 20px rgba(255,215,0,.45);direction:rtl;margin-bottom:8px;text-align:center;}
+    #splash-subtitle{font-size:16px;color:rgba(255,255,255,.86);direction:rtl;margin-bottom:28px;text-align:center;}
+    .splash-btns{display:flex;flex-direction:column;gap:12px;align-items:center;}
+    .primary-cta{background:linear-gradient(135deg,#e67e22,#c0392b);border:3px solid #FFD700;border-radius:26px;padding:13px 44px;color:#FFD700;font-size:19px;font-weight:bold;cursor:pointer;transition:transform .2s,box-shadow .2s;direction:rtl;touch-action:manipulation;}
+    .primary-cta:hover{transform:scale(1.05);box-shadow:0 10px 28px rgba(255,200,50,.48);}
+    #splash-desc{margin-top:20px;color:rgba(255,255,255,.78);font-size:13px;direction:rtl;text-align:center;max-width:400px;line-height:1.8;}
+
+    /* ══════════ CHARACTER SELECT ══════════ */
+    #char-select{position:fixed;inset:0;background:rgba(0,0,0,.82);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:160;}
+    #char-select.open{display:flex;}
+    #char-panel{background:linear-gradient(135deg,#2c1a06,#4a2c0a);border:3px solid #FFD700;border-radius:20px;padding:26px;width:min(92vw,440px);direction:rtl;color:#fff;text-align:center;}
+    #char-panel h2{color:#FFD700;margin-bottom:16px;font-size:20px;}
+    .char-options{display:flex;gap:14px;justify-content:center;margin-bottom:20px;}
+    .char-opt{background:rgba(255,255,255,.07);border:3px solid rgba(255,200,50,.3);border-radius:16px;padding:16px 14px;cursor:pointer;transition:all .22s;flex:1;}
+    .char-opt:hover,.char-opt.selected{border-color:#FFD700;background:rgba(255,200,50,.15);transform:translateY(-2px);}
+    .char-opt .char-emoji{font-size:48px;}
+    .char-opt .char-label{font-size:14px;font-weight:bold;margin-top:8px;color:#FFD700;}
+    .char-opt .char-sub{font-size:12px;color:rgba(255,255,255,.8);margin-top:4px;display:block;}
+    #char-confirm{background:linear-gradient(135deg,#e67e22,#c0392b);border:2px solid #FFD700;border-radius:14px;padding:10px 36px;color:#FFD700;font-size:16px;font-weight:bold;cursor:pointer;touch-action:manipulation;}
+
+    /* ══════════ MAP SCREEN ══════════ */
+    #map-screen{position:fixed;inset:0;background:linear-gradient(160deg,#0a2a0a 0%,#1a3a10 50%,#2a1a00 100%);display:none;flex-direction:column;align-items:center;z-index:150;overflow-y:auto;}
+    #map-screen.open{display:flex;}
+    #map-header{position:sticky;top:0;width:100%;background:rgba(10,30,10,.94);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,215,0,.25);padding:12px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5;direction:rtl;}
+    #map-title{color:#FFD700;font-size:clamp(18px,4vw,28px);font-weight:bold;text-shadow:0 2px 10px rgba(255,215,0,.35);}
+    #map-close{background:rgba(255,255,255,.12);border:2px solid rgba(255,215,0,.5);border-radius:12px;padding:7px 16px;color:#FFD700;font-size:13px;font-weight:bold;cursor:pointer;touch-action:manipulation;white-space:nowrap;}
+    #map-close:hover{background:rgba(255,215,0,.2);}
+    #map-subtitle{color:rgba(255,255,255,.78);font-size:13px;direction:rtl;margin:12px 16px 14px;text-align:center;}
+    #map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;padding:0 18px 28px;width:100%;max-width:960px;}
+    .city-card{background:rgba(0,0,0,.52);border:2px solid rgba(255,200,50,.3);border-radius:16px;padding:12px;cursor:pointer;transition:all .22s;direction:rtl;position:relative;overflow:hidden;}
+    .city-card.unlocked:hover{border-color:#FFD700;transform:translateY(-3px);box-shadow:0 8px 22px rgba(255,200,50,.3);}
+    .city-card.locked{opacity:.52;cursor:not-allowed;}
+    .city-card.locked::after{content:"🔒";position:absolute;top:8px;left:8px;font-size:16px;}
+    .city-card.current{border-color:#FFD700;background:rgba(255,200,50,.16);}
+    .city-emoji{font-size:32px;margin-bottom:4px;}
+    .city-name{color:#FFD700;font-weight:bold;font-size:15px;}
+    .city-land{color:rgba(255,255,255,.65);font-size:11px;margin-top:2px;}
+    .city-crops{color:rgba(255,255,255,.88);font-size:12px;margin-top:4px;}
+    .city-stars{color:#FFD700;font-size:13px;margin-top:4px;}
+
+    /* ══════════ HUD ══════════ */
+    #hud{position:fixed;inset:0;pointer-events:none;z-index:10;}
+    #top-bar{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:linear-gradient(180deg,rgba(8,14,18,.78) 0%,transparent 100%);pointer-events:auto;gap:8px;}
+    .top-group{display:flex;align-items:center;gap:6px;}
+    #game-title{color:#FFD700;font-size:clamp(15px,3vw,19px);font-weight:bold;text-shadow:0 2px 6px rgba(0,0,0,.9);direction:rtl;cursor:pointer;white-space:nowrap;}
+    #coins-display{display:flex;align-items:center;gap:5px;background:rgba(12,16,22,.72);backdrop-filter:blur(6px);border:2px solid #FFD700;border-radius:20px;padding:3px 12px;color:#FFD700;font-size:15px;font-weight:bold;}
+    #season-display{color:#fff;font-size:12px;background:rgba(12,16,22,.68);backdrop-filter:blur(6px);padding:4px 10px;border-radius:12px;direction:rtl;white-space:nowrap;border:1px solid rgba(255,255,255,.15);}
+    #time-chip{color:#FFF8E1;font-size:12px;background:rgba(18,26,48,.74);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.24);padding:4px 9px;border-radius:12px;cursor:pointer;white-space:nowrap;touch-action:manipulation;}
+    #time-chip:hover{border-color:#FFD700;}
+    #next-day-btn{background:rgba(255,200,50,.2);border:1px solid rgba(255,215,0,.55);border-radius:12px;padding:4px 9px;color:#FFD700;font-size:12px;cursor:pointer;white-space:nowrap;touch-action:manipulation;}
+    #next-day-btn:hover{background:rgba(255,200,50,.38);}
+    @media(max-width:600px){.time-text{display:none;}}
+
+    /* Right & Left HUD Columns */
+    #right-hud-col{position:absolute;top:52px;right:10px;display:flex;flex-direction:column;gap:7px;align-items:stretch;width:180px;pointer-events:none;}
+    #left-hud-col{position:absolute;top:52px;left:10px;display:flex;flex-direction:column;gap:7px;align-items:stretch;width:186px;pointer-events:none;}
+    @media(max-width:600px){
+      #right-hud-col{width:146px;right:6px;}
+      #left-hud-col{width:152px;left:6px;}
+    }
+
+    #scores-panel,#mission-panel,#inventory{background:rgba(12,16,22,.72);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);border-radius:12px;padding:8px 10px;color:#fff;font-size:11px;direction:rtl;pointer-events:auto;}
+    #mission-panel{border-color:rgba(255,200,50,.35);text-align:right;}
+    .score-row{display:flex;justify-content:space-between;align-items:center;margin:3px 0;gap:6px;}
+    .score-bar{width:62px;height:7px;background:rgba(255,255,255,.15);border-radius:4px;overflow:hidden;flex-shrink:0;}
+    .score-fill{height:100%;border-radius:4px;transition:width .4s ease;}
+    .score-soil .score-fill{background:#A0522D;}
+    .score-water .score-fill{background:#4FC3F7;}
+    .score-env .score-fill{background:#66BB6A;}
+    #eco-badge{margin-top:5px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12);color:#FFD700;font-size:10px;text-align:center;cursor:pointer;display:none;}
+    #eco-badge.earned{display:block;}
+
+    .mission-header{display:flex;justify-content:space-between;align-items:center;cursor:pointer;color:#FFD700;font-weight:bold;font-size:12px;}
+    #mission-list{margin-top:5px;}
+    #mission-panel.collapsed #mission-list{display:none;}
+    .mission-row{display:flex;justify-content:space-between;gap:8px;padding:2px 0;line-height:1.35;}
+    .mission-done{text-decoration:line-through;opacity:.55;}
+    .mission-prog{color:#66BB6A;font-weight:bold;white-space:nowrap;}
+
+    .inv-title{color:#FFD700;font-weight:bold;margin-bottom:4px;font-size:12px;display:flex;justify-content:space-between;align-items:center;}
+    .inv-row{display:flex;justify-content:space-between;padding:2px 0;gap:6px;white-space:nowrap;}
+
+    #crop-selector{background:rgba(20,58,24,.85);backdrop-filter:blur(6px);border:1px solid #66BB6A;border-radius:12px;padding:6px 10px;color:#E8F5E9;font-size:11px;direction:rtl;pointer-events:auto;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:4px;touch-action:manipulation;}
+    #crop-selector:hover{background:rgba(30,82,35,.94);border-color:#FFD700;}
+
+    #tool-badge{background:rgba(48,28,8,.84);backdrop-filter:blur(6px);border:1px solid rgba(255,200,50,.35);border-radius:10px;padding:5px 9px;color:#FFD700;font-size:10px;direction:rtl;pointer-events:auto;text-align:center;}
+    #helper-badge{background:rgba(15,65,45,.86);backdrop-filter:blur(6px);border:1px solid #4DB6AC;border-radius:10px;padding:5px 9px;color:#E0F2F1;font-size:10px;direction:rtl;pointer-events:auto;text-align:center;cursor:pointer;display:none;}
+    #helper-badge.hired{display:block;}
+
+    #cam-bar{display:flex;justify-content:space-between;gap:4px;background:rgba(12,16,22,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:4px;pointer-events:auto;}
+    .cam-btn{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:7px;color:#fff;font-size:11px;padding:3px 0;cursor:pointer;touch-action:manipulation;}
+    .cam-btn:hover{background:rgba(255,215,0,.22);border-color:#FFD700;}
+
+    /* ══════════ CENTER TOP BANNERS ══════════ */
+    #center-top-banners{position:absolute;top:52px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:30;max-width:90vw;}
+    #weather-label{color:#fff;font-size:12px;background:rgba(12,16,22,.72);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.22);padding:4px 12px;border-radius:12px;direction:rtl;display:none;white-space:nowrap;}
+    #weather-label.visible{display:block;}
+    #festival-banner{color:#FFD700;font-size:12px;font-weight:bold;background:linear-gradient(135deg,rgba(140,40,0,.92),rgba(190,80,0,.92));border:2px solid #FFD700;padding:4px 14px;border-radius:14px;direction:rtl;display:none;white-space:nowrap;box-shadow:0 4px 14px rgba(255,150,0,.4);}
+    #festival-banner.visible{display:block;}
+    #notification{background:rgba(10,14,20,.92);backdrop-filter:blur(8px);border:2px solid #FFD700;border-radius:12px;padding:8px 18px;color:#FFD700;font-size:13px;font-weight:bold;direction:rtl;text-align:center;display:none;white-space:nowrap;max-width:90vw;overflow:hidden;text-overflow:ellipsis;}
+    #notification.visible{display:block;}
+
+    /* ══════════ ACTION PANEL ══════════ */
+    #action-panel{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-start;pointer-events:auto;direction:rtl;max-width:calc(100vw - 110px);overflow-x:auto;scrollbar-width:none;padding:4px 6px;}
+    #action-panel::-webkit-scrollbar{display:none;}
+    .action-btn{display:flex;flex-direction:column;align-items:center;gap:2px;background:rgba(18,12,6,.88);backdrop-filter:blur(6px);border:2px solid rgba(255,200,50,.42);border-radius:12px;padding:7px 9px;color:#fff;font-size:10px;cursor:pointer;transition:all .18s;min-width:52px;flex-shrink:0;touch-action:manipulation;}
+    .action-btn:hover,.action-btn.active{background:rgba(160,80,0,.92);border-color:#FFD700;transform:translateY(-2px);box-shadow:0 4px 14px rgba(255,200,50,.4);}
+    .action-btn.warn-btn{border-color:rgba(231,76,60,.45);}
+    .action-btn.warn-btn:hover,.action-btn.warn-btn.active{background:rgba(140,30,20,.92);border-color:#ff7675;}
+    .btn-icon{font-size:19px;}
+    .btn-label{font-size:10px;direction:rtl;white-space:nowrap;}
+    @media(max-width:600px){
+      .action-btn{padding:6px 7px;min-width:46px;}
+      .btn-icon{font-size:16px;}
+      #action-panel{gap:4px;bottom:44px;max-width:calc(100vw - 102px);}
+    }
+
+    /* ══════════ TIP BOX ══════════ */
+    #tip-box{position:absolute;bottom:124px;left:50%;transform:translateX(-50%);background:rgba(10,48,14,.94);backdrop-filter:blur(8px);border:2px solid #66BB6A;border-radius:14px;padding:9px 16px;color:#E8F5E9;font-size:13px;direction:rtl;text-align:right;max-width:min(390px,90vw);pointer-events:none;opacity:0;transition:opacity .35s;z-index:25;line-height:1.55;}
+    #tip-box.visible{opacity:1;}
+    #tip-box.warn{background:rgba(70,15,10,.95);border-color:#E74C3C;color:#FDEDEC;}
+
+    /* ══════════ BOTTOM BAR ══════════ */
+    #bottom-bar{position:absolute;bottom:0;left:0;right:0;height:42px;display:flex;justify-content:space-between;align-items:center;padding:6px 10px;background:linear-gradient(0deg,rgba(8,12,16,.84) 0%,transparent 100%);pointer-events:auto;direction:rtl;gap:6px;}
+    #city-name{color:#FFD700;font-size:13px;font-weight:bold;cursor:pointer;white-space:nowrap;}
+    #day-counter{color:#fff;font-size:12px;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+    #day-chip{background:rgba(12,16,22,.68);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:3px 9px;}
+    .pill-btn{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:3px 7px;color:#fff;font-size:11px;cursor:pointer;touch-action:manipulation;display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
+    .pill-btn:hover{background:rgba(255,255,255,.24);}
+    .bottom-actions{display:flex;align-items:center;gap:5px;}
+    .bar-cta{border:2px solid #FFD700;border-radius:18px;padding:4px 9px;color:#FFD700;font-size:12px;font-weight:bold;cursor:pointer;touch-action:manipulation;white-space:nowrap;}
+    #orders-btn{background:linear-gradient(135deg,#1f618d,#154360);}
+    #craft-btn{background:linear-gradient(135deg,#8e44ad,#5b2c6f);}
+    #bazaar-btn{background:linear-gradient(135deg,#c0392b,#922b21);}
+    .bar-cta:hover{transform:scale(1.04);}
+    @media(max-width:740px){
+      .pill-text{display:none;}
+      .bar-cta{padding:4px 7px;font-size:11px;}
+      #city-name{font-size:12px;}
+    }
+
+    /* ══════════ SIDE ICON BUTTONS ══════════ */
+    .side-icon-btn{position:absolute;background:rgba(12,16,22,.72);backdrop-filter:blur(6px);border:2px solid rgba(255,200,50,.45);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;pointer-events:auto;transition:all .2s;touch-action:manipulation;}
+    .side-icon-btn:hover,.side-icon-btn.active{border-color:#FFD700;background:rgba(90,50,0,.85);}
+    #sound-btn{right:8px;bottom:50px;}
+    #animals-btn{left:8px;bottom:50px;}
+    #music-btn{left:8px;bottom:94px;}
+
+    /* ══════════ WEATHER PARTICLES ══════════ */
+    #weather-overlay{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden;}
+    .raindrop{position:absolute;width:2px;background:linear-gradient(to bottom,transparent,rgba(120,195,255,.78));border-radius:1px;animation:fall linear infinite;}
+    @keyframes fall{to{transform:translateY(110vh);}}
+    .snowflake{position:absolute;color:rgba(255,255,255,.85);animation:snowfall linear infinite;}
+    @keyframes snowfall{to{transform:translateY(110vh) rotate(360deg);}}
+
+    /* ══════════ MODALS ══════════ */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:60;}
+    .modal-backdrop.open{display:flex;}
+    .modal-panel{background:linear-gradient(135deg,#2c1a06,#4a2c0a);border:3px solid #FFD700;border-radius:20px;padding:20px;width:min(92vw,560px);max-height:84vh;overflow-y:auto;direction:rtl;color:#fff;}
+    .modal-panel h2{color:#FFD700;text-align:center;font-size:19px;margin-bottom:14px;}
+    .bazaar-section{margin-bottom:16px;}
+    .bazaar-section h3{color:#FFD700;font-size:14px;margin-bottom:8px;}
+    .bazaar-item{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,200,50,.25);border-radius:10px;padding:9px 12px;margin:5px 0;gap:8px;}
+    .bazaar-item-info{flex:1;}
+    .bazaar-item-name{font-size:13px;font-weight:bold;}
+    .bazaar-item-desc{font-size:11px;opacity:.82;margin-top:2px;}
+    .trend-up{color:#66BB6A;font-weight:bold;}
+    .trend-down{color:#FF8A65;font-weight:bold;}
+    .bazaar-btn{border:1px solid #FFD700;border-radius:8px;padding:6px 12px;font-size:12px;cursor:pointer;white-space:nowrap;transition:background .2s;color:#FFD700;touch-action:manipulation;}
+    .bazaar-btn:disabled{opacity:.42;cursor:not-allowed;}
+    .sell-btn{background:#1a6e1a;}.sell-btn:hover:not(:disabled){background:#27ae60;}
+    .buy-btn{background:#1a4a8e;}.buy-btn:hover:not(:disabled){background:#2980b9;}
+    .craft-btn{background:#6c3483;}.craft-btn:hover:not(:disabled){background:#8e44ad;}
+    .modal-close{display:block;margin:12px auto 0;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);border-radius:12px;padding:7px 28px;color:#fff;font-size:14px;cursor:pointer;touch-action:manipulation;}
+
+    .outfit-grid,.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:14px;}
+    .outfit-card,.stat-card{background:rgba(255,255,255,.08);border:2px solid rgba(255,215,0,.3);border-radius:12px;padding:9px;text-align:center;font-size:12px;}
+    .outfit-card{cursor:pointer;}
+    .outfit-card.selected,.outfit-card:hover{border-color:#FFD700;background:rgba(255,215,0,.18);}
+    .stat-num{display:block;font-size:18px;font-weight:bold;color:#FFD700;margin-top:3px;}
+    .swatch{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:middle;margin-left:5px;border:1px solid #fff;}
+
+    .quiz-q{font-size:15px;font-weight:bold;line-height:1.65;margin-bottom:14px;color:#FFF8E1;}
+    .quiz-opt{display:block;width:100%;text-align:right;background:rgba(255,255,255,.08);border:2px solid rgba(255,215,0,.35);border-radius:12px;padding:10px 14px;color:#fff;font-size:13px;margin:7px 0;cursor:pointer;transition:all .2s;}
+    .quiz-opt:hover{background:rgba(255,215,0,.18);border-color:#FFD700;}
+    .cert-box{border:4px double #FFD700;border-radius:16px;padding:18px;text-align:center;background:rgba(0,40,10,.55);}
+    .cert-box h3{color:#FFD700;font-size:18px;margin-bottom:8px;}
+    .cert-box p{font-size:13px;line-height:1.7;color:#E8F5E9;}
+
+    /* ══════════ MOBILE DPAD ══════════ */
+    #mobile-controls{position:absolute;bottom:108px;right:8px;display:none;flex-direction:column;gap:4px;pointer-events:auto;}
+    @media(max-width:768px){#mobile-controls{display:flex;}}
+    .dpad{display:grid;grid-template-columns:repeat(3,36px);grid-template-rows:repeat(3,36px);gap:2px;}
+    .dpad-btn{background:rgba(0,0,0,.62);border:1px solid rgba(255,255,255,.3);border-radius:8px;color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;}
+    .dpad-btn:active{background:rgba(255,200,50,.45);}
+
+    /* ══════════ TUTORIAL ══════════ */
+    #tutorial-overlay{position:fixed;inset:0;background:rgba(0,0,0,.68);z-index:180;display:none;align-items:flex-end;justify-content:center;padding-bottom:135px;}
+    #tutorial-overlay.open{display:flex;}
+    #tutorial-box{background:rgba(10,40,10,.97);border:2px solid #66BB6A;border-radius:16px;padding:16px 20px;max-width:min(380px,90vw);direction:rtl;color:#E8F5E9;text-align:right;}
+    #tutorial-box h3{color:#FFD700;margin-bottom:8px;}
+    #tutorial-box p{font-size:13px;line-height:1.65;}
+    .tut-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:10px;}
+    #tutorial-next{background:#1a6e1a;border:2px solid #66BB6A;border-radius:10px;padding:7px 22px;color:#fff;cursor:pointer;font-size:13px;touch-action:manipulation;}
+    #tutorial-skip{background:transparent;border:none;color:rgba(255,255,255,.65);font-size:12px;cursor:pointer;touch-action:manipulation;}
+
+    @keyframes pop{0%{transform:scale(0) rotate(0deg);opacity:1;}100%{transform:scale(2.4) rotate(45deg);opacity:0;}}
+    .star-burst{position:fixed;pointer-events:none;font-size:28px;animation:pop .7s forwards;z-index:40;}
+  </style>
+</head>
+<body>
+
+<!-- ══ SPLASH ══ -->
+<div id="splash">
+  <div id="splash-art">🌱🏔️🌸</div>
+  <div id="splash-title">کێڵگەی کوردستان</div>
+  <div id="splash-subtitle">یاری کێڵگەداری سێڕەهەندی کوردستانی — بێ ئینتەرنێتیش کاردەکات</div>
+  <div class="splash-btns">
+    <button id="continue-btn" class="primary-cta" style="display:none;" onclick="continueSavedGame()">▶ بەردەوامبوون لە کێڵگەکەت</button>
+    <button id="start-btn" class="primary-cta" onclick="startNewFlow()">▶ یارییەکی نوێ</button>
+  </div>
+  <div id="splash-desc">
+    زەوی بکێڵە · بچێنە · ئاو بدە · دروێنە بکە<br>
+    چەرخەی هێواشی شەو و ڕۆژ · ئاشی ئاو · سروشتی کوردستان<br>
+    <span style="color:#FFD700">١٥</span> شاری کوردستان بە هێما و نیشانەی تایبەتەوە!
+  </div>
+</div>
+
+<!-- ══ CHARACTER SELECT ══ -->
+<div id="char-select">
+  <div id="char-panel">
+    <h2>🧑‍🌾 جووتیارەکەت هەڵبژێرە</h2>
+    <div class="char-options">
+      <div class="char-opt selected" id="opt-male" onclick="selectChar('male')">
+        <div class="char-emoji">👨‍🌾</div>
+        <div class="char-label">جووتیار</div>
+        <span class="char-sub">ڕانک و چۆغە و پشتێن</span>
+      </div>
+      <div class="char-opt" id="opt-female" onclick="selectChar('female')">
+        <div class="char-emoji">👩‍🌾</div>
+        <div class="char-label">جووتیارە</div>
+        <span class="char-sub">کراسی کوردی و کەوڵ</span>
+      </div>
+    </div>
+    <button id="char-confirm" onclick="confirmChar()">بەردەوام بە ✓</button>
+  </div>
+</div>
+
+<!-- ══ MAP SCREEN ══════════ -->
+<div id="map-screen">
+  <div id="map-header">
+    <div id="map-title">🗺️ نەخشەی کوردستان</div>
+    <button id="map-close" onclick="closeMap()">← گەڕانەوە بۆ کێڵگە</button>
+  </div>
+  <div id="map-subtitle">شارێک هەڵبژێرە — بۆ کردنەوەی شاری نوێ ئامانجەکانی شارەکەت تەواو بکە!</div>
+  <div id="map-grid"></div>
+</div>
+
+<!-- ══ GAME CANVAS ══ -->
+<canvas id="game-canvas"></canvas>
+
+<!-- ══ HUD ══ -->
+<div id="hud">
+  <div id="top-bar">
+    <div class="top-group">
+      <div id="season-display">🌸 بەهار</div>
+      <div id="time-chip" onclick="cycleTimePhase()" title="گۆڕینی کاتی ڕۆژ (بەیانی/نیوەڕۆ/ئێوارە/شەو)">🌅 <span class="time-text">بەیانی</span></div>
+      <button id="next-day-btn" onclick="advanceDay()" title="چوون بۆ ڕۆژی دواتر">⏭️ ڕۆژ</button>
+    </div>
+    <div id="game-title" onclick="openMap()" title="نەخشەی کوردستان">کێڵگەی کوردستان 🗺️</div>
+    <div id="coins-display"><span>🪙</span><span id="coins-val">150</span></div>
+  </div>
+
+  <!-- Right Column -->
+  <div id="right-hud-col">
+    <div id="scores-panel">
+      <div class="score-row score-soil"><span>🌱 زەوی</span><div class="score-bar"><div class="score-fill" id="soil-bar" style="width:70%"></div></div></div>
+      <div class="score-row score-water"><span>💧 ئاو</span><div class="score-bar"><div class="score-fill" id="water-bar" style="width:60%"></div></div></div>
+      <div class="score-row score-env"><span>🌿 ژینگە</span><div class="score-bar"><div class="score-fill" id="env-bar" style="width:80%"></div></div></div>
+      <div id="eco-badge" onclick="openCertModal()">🏆 بڕوانامەی ژینگەپارێز ✓</div>
+    </div>
+
+    <div id="mission-panel">
+      <div class="mission-header" onclick="toggleMissions()">
+        <span>🎯 ئامانجەکان</span>
+        <span id="mission-toggle-icon">▾</span>
+      </div>
+      <div id="mission-list"></div>
+    </div>
+  </div>
+
+  <!-- Left Column -->
+  <div id="left-hud-col">
+    <div id="inventory">
+      <div class="inv-title"><span>🎒 کۆگای جووتیار</span><span id="farm-size-tag">٣×٣</span></div>
+      <div id="inv-rows"></div>
+    </div>
+    <div id="crop-selector" onclick="rotateSelectedCrop()" title="گۆڕینی جۆری بەرهەم (نۆبەگێڕیی کشتوکاڵ)">
+      <span id="crop-sel-label">🍎 هەنار</span>
+      <span>🔄</span>
+    </div>
+    <div id="tool-badge">⛏️ گاسنی دەستی (ئاستی ١)</div>
+    <div id="helper-badge" onclick="toggleHelper()">🤝 هاوکار: چالاک ✓</div>
+    <div id="cam-bar" title="کۆنتڕۆڵی کامێرا (Q/E و +/-)">
+      <button class="cam-btn" onclick="rotateCam(-1)" title="سوڕاندن بۆ چەپ (Q)">↺</button>
+      <button class="cam-btn" onclick="zoomCam(-0.15)" title="دوورکەوتنەوە (-)">🔍-</button>
+      <button class="cam-btn" onclick="zoomCam(0.15)"  title="نزیکبوونەوە (+)">🔍+</button>
+      <button class="cam-btn" onclick="rotateCam(1)"  title="سوڕاندن بۆ ڕاست (E)">↻</button>
+    </div>
+  </div>
+
+  <!-- Center-top Banners -->
+  <div id="center-top-banners">
+    <div id="festival-banner">🔥 جەژنی نەورۆز</div>
+    <div id="weather-label">🌧️ باران دەبارێت</div>
+    <div id="notification">✅</div>
+  </div>
+
+  <!-- Action panel -->
+  <div id="action-panel">
+    <button class="action-btn" id="btn-plow"     onclick="setAction('plow')">    <span class="btn-icon">⛏️</span><span class="btn-label">کێڵان</span></button>
+    <button class="action-btn" id="btn-plant"    onclick="setAction('plant')">   <span class="btn-icon">🌱</span><span class="btn-label">چاندن</span></button>
+    <button class="action-btn" id="btn-water"    onclick="setAction('water')">   <span class="btn-icon">💧</span><span class="btn-label">ئاودان</span></button>
+    <button class="action-btn" id="btn-drip"     onclick="setAction('drip')">    <span class="btn-icon">🚿</span><span class="btn-label">دریپ</span></button>
+    <button class="action-btn" id="btn-compost"  onclick="setAction('compost')"> <span class="btn-icon">🌿</span><span class="btn-label">کۆمپۆست</span></button>
+    <button class="action-btn" id="btn-organic"  onclick="setAction('organic')"> <span class="btn-icon">🐞</span><span class="btn-label">سروشتی</span></button>
+    <button class="action-btn" id="btn-harvest"  onclick="setAction('harvest')"> <span class="btn-icon">🍎</span><span class="btn-label">دروێنە</span></button>
+    <button class="action-btn" id="btn-feed"     onclick="setAction('feed')">    <span class="btn-icon">🐑</span><span class="btn-label">خواردن</span></button>
+    <button class="action-btn" id="btn-tree"     onclick="setAction('tree')">    <span class="btn-icon">🌳</span><span class="btn-label">دار</span></button>
+    <button class="action-btn warn-btn" id="btn-chemical" onclick="setAction('chemical')"><span class="btn-icon">🧪</span><span class="btn-label">کیمیایی</span></button>
+    <button class="action-btn warn-btn" id="btn-burn"     onclick="setAction('burn')">    <span class="btn-icon">🔥</span><span class="btn-label">سووتاندن</span></button>
+  </div>
+
+  <div id="tip-box">💡</div>
+
+  <div id="bottom-bar">
+    <div id="city-name" onclick="openMap()">🏙️ هەڵەبجە</div>
+    <div id="day-counter">
+      <span id="day-chip">ڕۆژ: <span id="day-num">1</span></span>
+      <button id="tut-reopen"   class="pill-btn" onclick="startTutorial()">❓ <span class="pill-text">ڕێنمایی</span></button>
+      <button id="quiz-open"    class="pill-btn" onclick="openQuizModal()">🎓 <span class="pill-text">پرسیار</span></button>
+      <button id="style-open"   class="pill-btn" onclick="openStyleModal()">🎨 <span class="pill-text">ستایل</span></button>
+      <button id="almanac-open" class="pill-btn" onclick="openAlmanacModal()">📖 <span class="pill-text">دەفتەر</span></button>
+    </div>
+    <div class="bottom-actions">
+      <button id="orders-btn" class="bar-cta" onclick="openOrdersModal()">📋 داواکاری</button>
+      <button id="craft-btn"  class="bar-cta" onclick="openWorkshopModal()">🏭 کارگە</button>
+      <button id="bazaar-btn" class="bar-cta" onclick="openBazaar()">🏪 بازاڕ</button>
+    </div>
+  </div>
+
+  <div id="sound-btn"   class="side-icon-btn" onclick="toggleSound()" title="دەنگی کردارەکان">🔊</div>
+  <div id="music-btn"   class="side-icon-btn" onclick="toggleMusic()" title="مۆسیقای کوردی">🎵</div>
+  <div id="animals-btn" class="side-icon-btn" onclick="openAnimalsModal()" title="ئاژەڵەکان">🐄</div>
+
+  <!-- Mobile D-pad -->
+  <div id="mobile-controls">
+    <div class="dpad">
+      <div></div>
+      <div class="dpad-btn" ontouchstart="startMove('up')"    ontouchend="stopMove()">↑</div>
+      <div></div>
+      <div class="dpad-btn" ontouchstart="startMove('left')"  ontouchend="stopMove()">←</div>
+      <div class="dpad-btn" onclick="doCurrentAction()">✔</div>
+      <div class="dpad-btn" ontouchstart="startMove('right')" ontouchend="stopMove()">→</div>
+      <div></div>
+      <div class="dpad-btn" ontouchstart="startMove('down')"  ontouchend="stopMove()">↓</div>
+      <div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ WEATHER OVERLAY ══ -->
+<div id="weather-overlay"></div>
+
+<!-- ══ TUTORIAL ══ -->
+<div id="tutorial-overlay">
+  <div id="tutorial-box">
+    <h3 id="tut-title">🌱 بەخێربێیت!</h3>
+    <p id="tut-body"></p>
+    <div class="tut-actions">
+      <button id="tutorial-next" onclick="nextTutorial()">دواتر ←</button>
+      <button id="tutorial-skip" onclick="closeTutorial()">تێپەڕاندن ✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BAZAAR MODAL ══ -->
+<div id="bazaar-modal" class="modal-backdrop">
+  <div id="bazaar-panel" class="modal-panel">
+    <h2>🏪 بازاڕی <span id="bazaar-city-name">هەڵەبجە</span></h2>
+    <div class="bazaar-section">
+      <h3>🛒 فرۆشتن (نرخی ئەمڕۆ بەپێی خواست، وەرز و جەژن)</h3>
+      <div id="sell-list"></div>
+    </div>
+    <div class="bazaar-section">
+      <h3>🛍️ کڕینی تۆ، ئامراز، هاوکار و زەوی</h3>
+      <div id="buy-list"></div>
+    </div>
+    <button class="modal-close" onclick="closeBazaar()">داخستن ✕</button>
+  </div>
+</div>
+
+<!-- ══ TOWN ORDERS MODAL ══ -->
+<div id="orders-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <h2>📋 بۆردی داواکاری شارەکان</h2>
+    <p style="font-size:12px;opacity:.82;text-align:center;margin-bottom:12px;">بەرهەمەکان بنێرە بۆ شارەکانی تر بۆ پاداشتی زێڕین و خاڵی ژینگە!</p>
+    <div id="orders-list"></div>
+    <div style="text-align:center;margin-top:10px;">
+      <button class="bazaar-btn buy-btn" onclick="refreshOrdersPaid()">🔄 نوێکردنەوەی داواکاری (10🪙)</button>
+    </div>
+    <button class="modal-close" onclick="closeOrdersModal()">داخستن ✕</button>
+  </div>
+</div>
+
+<!-- ══ FARMER ALMANAC MODAL ══ -->
+<div id="almanac-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <h2>📖 دەفتەری ئامار و ئینسایکلۆپیدیای کێڵگەدار</h2>
+    <div class="bazaar-section">
+      <h3>📊 ئاماری کێڵگەکەت</h3>
+      <div class="stats-grid" id="almanac-stats"></div>
+    </div>
+    <div class="bazaar-section">
+      <h3>🌱 ڕێبەری هەموو بەرهەمەکان (١٣ جۆر)</h3>
+      <div id="almanac-crops"></div>
+    </div>
+    <button class="modal-close" onclick="closeAlmanacModal()">داخستن ✕</button>
+  </div>
+</div>
+
+<!-- ══ STYLE & DECORATIONS MODAL ══ -->
+<div id="style-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <h2>🎨 پۆشاکی کوردی و ڕازاندنەوەی کێڵگە</h2>
+    <div class="bazaar-section">
+      <h3>👘 ڕەنگی جلوبەرگی کوردیت هەڵبژێرە</h3>
+      <div class="outfit-grid" id="outfit-grid"></div>
+    </div>
+    <div class="bazaar-section">
+      <h3>🌸 ڕازاندنەوەی 3D بۆ کێڵگە</h3>
+      <div id="decor-list"></div>
+    </div>
+    <button class="modal-close" onclick="closeStyleModal()">داخستن ✕</button>
+  </div>
+</div>
+
+<!-- ══ ARTISAN WORKSHOP MODAL ══ -->
+<div id="workshop-modal" class="modal-backdrop">
+  <div id="workshop-panel" class="modal-panel">
+    <h2>🏭 کارگەی بەرهەمی خۆماڵی</h2>
+    <p style="font-size:12px;opacity:.82;text-align:center;margin-bottom:12px;">بەرهەمەکانی کێڵگە و ئاژەڵانت بگۆڕە بۆ خواردنی خۆماڵیی گرانبەها!</p>
+    <div id="workshop-list"></div>
+    <button class="modal-close" onclick="closeWorkshopModal()">داخستن ✕</button>
+  </div>
+</div>
+
+<!-- ══ ANIMALS MODAL ══ -->
+<div id="animals-modal" class="modal-backdrop">
+  <div id="animals-panel" class="modal-panel">
+    <h2>🐄 ئاژەڵەکانی کێڵگە</h2>
+    <div id="animals-modal-list"></div>
+    <button class="modal-close" onclick="closeAnimalsModal()">داخستن ✕</button>
+  </div>
+</div>
+
+<!-- ══ ECO-QUIZ MODAL ══ -->
+<div id="quiz-modal" class="modal-backdrop">
+  <div id="quiz-panel" class="modal-panel">
+    <h2>🎓 پرسیاری کشتوکاڵی دروست</h2>
+    <div id="quiz-content"></div>
+    <button class="modal-close" onclick="closeQuizModal()">داخستن ✕</button>
+  </div>
+</div>
+
+<!-- ══ CERTIFICATE MODAL ══ -->
+<div id="cert-modal" class="modal-backdrop">
+  <div class="modal-panel">
+    <div class="cert-box">
+      <h3>🏆 بڕوانامەی جووتیاری ژینگەپارێز</h3>
+      <p>پیرۆزە! تۆ پاراستنی خاک، پاشەکەوتی ئاو، نۆبەگێڕیی بەرهەم، چارەسەری سروشتی و چاندنی دارت بە باشی جێبەجێ کردووە.</p>
+    </div>
+    <button class="modal-close" onclick="closeCertModal()">داخستن ✕</button>
+  </div>
+</div>
+
+<script src="./lib/three.min.js"></script>
+<script>
+'use strict';
+// ══════════════════════════════════════════════════════════════
+//  کێڵگەی کوردستان — Kurdistan Farm v6.0 (High-Quality 3D & Slow Natural Day/Night)
+// ══════════════════════════════════════════════════════════════
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+
+const SAVE_KEY = 'kurdistan_farm_v6_save';
+const OLD_KEYS = ['kurdistan_farm_v5_save', 'kurdistan_farm_v4_save', 'kurdistan_farm_v3_save'];
+
+const CROPS = {
+  pomegranate: { id:'pomegranate', nameKu:'هەنار',   emoji:'🍎', seedPrice:30, sellPrice:25, color:0xB71C1C, style:'orchard', peakSeason:2 },
+  walnut:      { id:'walnut',      nameKu:'گوێز',    emoji:'🌰', seedPrice:25, sellPrice:22, color:0x795548, style:'orchard', peakSeason:2 },
+  vegetable:   { id:'vegetable',   nameKu:'سەوزە',   emoji:'🥦', seedPrice:18, sellPrice:16, color:0x27AE60, style:'veg',     peakSeason:0 },
+  grape:       { id:'grape',       nameKu:'ترێ',     emoji:'🍇', seedPrice:24, sellPrice:20, color:0x7D3C98, style:'vine',    peakSeason:1 },
+  wheat:       { id:'wheat',       nameKu:'گەنم',    emoji:'🌾', seedPrice:15, sellPrice:14, color:0xD4AC0D, style:'grain',   peakSeason:1 },
+  barley:      { id:'barley',      nameKu:'جۆ',      emoji:'🌾', seedPrice:14, sellPrice:12, color:0xB7950B, style:'grain',   peakSeason:1 },
+  fig:         { id:'fig',         nameKu:'هەنجیر',  emoji:'🍑', seedPrice:22, sellPrice:19, color:0x8E44AD, style:'orchard', peakSeason:1 },
+  rice:        { id:'rice',        nameKu:'برنج',    emoji:'🌾', seedPrice:24, sellPrice:23, color:0x82E0AA, style:'grain',   peakSeason:2 },
+  apple:       { id:'apple',       nameKu:'سێو',     emoji:'🍏', seedPrice:25, sellPrice:22, color:0x43A047, style:'orchard', peakSeason:2 },
+  fruit:       { id:'fruit',       nameKu:'میوە',    emoji:'🍓', seedPrice:22, sellPrice:19, color:0xD32F2F, style:'veg',     peakSeason:0 },
+  olive:       { id:'olive',       nameKu:'زەیتوون', emoji:'🫒', seedPrice:26, sellPrice:24, color:0x4A5D23, style:'orchard', peakSeason:2 },
+  watermelon:  { id:'watermelon',  nameKu:'شووتی',   emoji:'🍉', seedPrice:20, sellPrice:20, color:0x1E8449, style:'melon',   peakSeason:1 },
+  clover:      { id:'clover',      nameKu:'یۆنجە',   emoji:'🍀', seedPrice:12, sellPrice:10, color:0x229954, style:'veg',     peakSeason:0 },
+};
+
+const ANIMAL_PRODUCTS = {
+  wool:  { id:'wool',  nameKu:'خوری',    emoji:'🧶', price:14, peakSeason:3 },
+  milk:  { id:'milk',  nameKu:'شیر',     emoji:'🥛', price:16, peakSeason:0 },
+  honey: { id:'honey', nameKu:'هەنگوین', emoji:'🍯', price:32, peakSeason:3 },
+  egg:   { id:'egg',   nameKu:'هێلکە',   emoji:'🥚', price:10, peakSeason:0 },
+  fish:  { id:'fish',  nameKu:'ماسی',    emoji:'🐟', price:28, peakSeason:0 },
+};
+
+const ARTISAN_GOODS = [
+  { id:'molasses', nameKu:'ڕوبە هەنار',      emoji:'🫙', sellPrice:78, req:{ type:'crop', id:'pomegranate', qty:2 }, tip:'ڕوبە هەناری هەڵەبجە بەرهەمێکی ناوازەی کوردەوارییە!' },
+  { id:'basuq',    nameKu:'باسوقی گوێز',     emoji:'🍯', sellPrice:88, req:{ type:'combo', cropId:'walnut', animId:'honey' }, tip:'تێکەڵەی گوێز و هەنگوین وزەیەکی زۆر دەدات!' },
+  { id:'cheese',   nameKu:'پەنیری خۆماڵی',   emoji:'🧀', sellPrice:52, req:{ type:'animal', id:'milk', qty:2 }, tip:'ماست و پەنیری کوردی لە شیری تازە دروست دەکرێت.' },
+  { id:'bread',    nameKu:'نانی تەندوور',    emoji:'🫓', sellPrice:45, req:{ type:'cropAny', ids:['wheat','barley'], qty:2 }, tip:'نانی تەندوور لە گەنم و جۆی خۆماڵی دروست دەکرێت!' },
+  { id:'raisins',  nameKu:'مێوژی کوردی',     emoji:'🍇', sellPrice:62, req:{ type:'crop', id:'grape', qty:2 }, tip:'وشککردنەوەی ترێ بۆ مێوژ ڕێگەیەکی کۆنی هەڵگرتنە.' },
+  { id:'oliveoil', nameKu:'زەیتی زەیتوون',   emoji:'🫒', sellPrice:74, req:{ type:'crop', id:'olive', qty:2 }, tip:'زەیتی زەیتوونی خۆماڵی زۆر تەندروست و بەنرخە.' },
+  { id:'shawl',    nameKu:'شاڵی خوری',       emoji:'🧣', sellPrice:48, req:{ type:'animal', id:'wool', qty:2 }, tip:'چنین و دروستکردنی شاڵ لە خوری پیشەیەکی ڕەسەنە.' },
+];
+
+const OUTFIT_THEMES = [
+  { id:'blue',    nameKu:'شینی شاخ',      hex:'#1a5276', primary:0x1a5276, dress:0xB03A2E, coat:0x148F77, sash:0xC0392B, scarf:0xF4F6F7 },
+  { id:'crimson', nameKu:'سووری هەناری',  hex:'#922b21', primary:0x7B241C, dress:0x922B21, coat:0xB7950B, sash:0xD4AC0D, scarf:0xF7DC6F },
+  { id:'emerald', nameKu:'سەوزی کوردستان',hex:'#1e8449', primary:0x1E8449, dress:0x196F3D, coat:0x2471A3, sash:0xC0392B, scarf:0xF8F9F9 },
+  { id:'gold',    nameKu:'ئاڵتوونی شاخ',  hex:'#9a7d0a', primary:0x7D6608, dress:0x9A7D0A, coat:0x7D3C98, sash:0xA93226, scarf:0xFCF3CF },
+  { id:'royal',   nameKu:'مۆری گوڵاوی',   hex:'#6c3483', primary:0x5B2C6F, dress:0x7D3C98, coat:0x148F77, sash:0xD68910, scarf:0xF48FB1 },
+];
+
+const DECOR_ITEMS = [
+  { id:'flowers',   nameKu:'گوڵزاری ڕەنگاوڕەنگ', emoji:'🌸', price:15, envBonus:4 },
+  { id:'lantern',   nameKu:'چرای ڕۆشنایی کێڵگە', emoji:'🏮', price:25, envBonus:2 },
+  { id:'scarecrow', nameKu:'پاسەوانی باخ (دێوەزمە)', emoji:'🌾', price:35, envBonus:3 },
+  { id:'stonepath', nameKu:'ڕێڕەوی بەردین',       emoji:'🪨', price:20, envBonus:2 },
+];
+
+const CITIES = [
+  { id:'halabja',      nameKu:'هەڵەبجە',         emoji:'🍎', landKu:'باخی شاخاوی',      landmark:'halabja',    landmarkKu:'مۆنۆمێنت و کانی هەڵەبجە', crops:['pomegranate','walnut'], animals:['sheep','goat','cow','chicken','bee'], groundColor:0x4b7f3a, skyColor:0x6db3df, mountains:true,  river:true,  stars:3, unlocked:true  },
+  { id:'sulaymaniyah', nameKu:'سلێمانی',         emoji:'🥦', landKu:'دۆڵ و کێڵگە',      landmark:'citadel',    landmarkKu:'تەلاری مێژوویی سلێمانی',   crops:['vegetable','grape'],    animals:['sheep','goat','cow','chicken'],       groundColor:0x467a36, skyColor:0x6db3df, mountains:true,  river:true,  stars:0, unlocked:false },
+  { id:'erbil',        nameKu:'هەولێر',          emoji:'🌾', landKu:'دەشتی بەپیت',       landmark:'erbil',      landmarkKu:'قەڵای دێرینی هەولێر',     crops:['wheat','barley'],       animals:['sheep','cow','chicken'],              groundColor:0x6d843c, skyColor:0x74b9e6, mountains:false, river:false, stars:0, unlocked:false },
+  { id:'duhok',        nameKu:'دهۆک',            emoji:'🍇', landKu:'باخی بەرزایی',      landmark:'arch',       landmarkKu:'گەلی و کێڵگەی دهۆک',      crops:['grape','fig'],          animals:['goat','sheep','bee'],                 groundColor:0x4c7c3a, skyColor:0x6db3df, mountains:true,  river:true,  stars:0, unlocked:false },
+  { id:'zakho',        nameKu:'زاخۆ',            emoji:'🥬', landKu:'کێڵگەی سەر ڕووبار', landmark:'bridge',     landmarkKu:'پردی دەلالی زاخۆ',         crops:['vegetable','clover'],   animals:['cow','chicken','sheep'],              groundColor:0x3f783e, skyColor:0x66b8e3, mountains:true,  river:true,  stars:0, unlocked:false },
+  { id:'akre',         nameKu:'ئاکرێ',           emoji:'🌾', landKu:'پێچاوپێچی شاخ',     landmark:'tower',      landmarkKu:'قەڵا و پێچاوپێچی ئاکرێ',   crops:['rice','fig'],           animals:['sheep','goat','bee'],                 groundColor:0x53823e, skyColor:0x70b6e2, mountains:true,  river:true,  stars:0, unlocked:false },
+  { id:'amedi',        nameKu:'ئامێدی',          emoji:'🍏', landKu:'باخی سێوی شاخ',     landmark:'arch',       landmarkKu:'دەروازەی مێژوویی ئامێدی',  crops:['apple','walnut'],       animals:['bee','goat'],                         groundColor:0x46743d, skyColor:0x7ac1eb, mountains:true,  river:false, stars:0, unlocked:false },
+  { id:'shaqlawa',     nameKu:'شەقڵاوە',         emoji:'🍓', landKu:'باخی سەوزایی',      landmark:'halabja',    landmarkKu:'سەیرانگە و باخی شەقڵاوە',  crops:['fruit','walnut'],       animals:['bee','goat','chicken'],               groundColor:0x477e3d, skyColor:0x76bee9, mountains:true,  river:true,  stars:0, unlocked:false },
+  { id:'koya',         nameKu:'کۆیە',            emoji:'🫒', landKu:'گردۆڵکەی زەیتوون',  landmark:'tower',      landmarkKu:'قەڵا و باخی کۆیە',         crops:['olive','fig'],          animals:['sheep','goat'],                       groundColor:0x5a7f3a, skyColor:0x6db3df, mountains:true,  river:false, stars:0, unlocked:false },
+  { id:'ranya',        nameKu:'ڕانیە',           emoji:'🐟', landKu:'دۆڵ و دەریاچە',     landmark:'lake',       landmarkKu:'دەریاچەی دووکان و ڕانیە',  crops:['rice','vegetable'],     animals:['cow','chicken','fish'],               groundColor:0x3d764e, skyColor:0x66b4e3, mountains:true,  river:true,  stars:0, unlocked:false },
+  { id:'penjwen',      nameKu:'پێنجوێن',         emoji:'🌰', landKu:'شاخ و هەنگەڵان',    landmark:'halabja',    landmarkKu:'کوێستانەکانی پێنجوێن',     crops:['walnut','clover'],      animals:['bee','sheep','cow'],                  groundColor:0x3f7039, skyColor:0x70b6e2, mountains:true,  river:true,  stars:0, unlocked:false },
+  { id:'soran',        nameKu:'سۆران',           emoji:'🍯', landKu:'مێرگی کوێستان',     landmark:'bridge',     landmarkKu:'ڕووبار و گەلی سۆران',      crops:['clover','apple'],       animals:['bee','cow','sheep','goat'],           groundColor:0x46763a, skyColor:0x74b9e6, mountains:true,  river:true,  stars:0, unlocked:false },
+  { id:'chamchamal',   nameKu:'چەمچەماڵ',        emoji:'🌾', landKu:'دەشت و لەوەڕگا',    landmark:'citadel',    landmarkKu:'گردە دێرینەکانی چەمچەماڵ', crops:['wheat','barley'],       animals:['sheep','goat','cow'],                 groundColor:0x6f7c3c, skyColor:0x78bce5, mountains:false, river:false, stars:0, unlocked:false },
+  { id:'kalar',        nameKu:'کەلار (گەرمیان)', emoji:'🍉', landKu:'دەشتی گەرمیان',     landmark:'citadel',    landmarkKu:'قەڵای شێروانەی کەلار',     crops:['watermelon','wheat'],   animals:['cow','sheep','chicken'],              groundColor:0x7c7d3c, skyColor:0x9fcbe0, mountains:false, river:true,  stars:0, unlocked:false },
+  { id:'kirkuk',       nameKu:'کەرکووک',         emoji:'🌾', landKu:'کێڵگەی گەنمی فراوان',landmark:'erbil',     landmarkKu:'قەڵای کەرکووک',            crops:['wheat','barley'],       animals:['sheep','cow','chicken'],              groundColor:0x787b3e, skyColor:0x95c5df, mountains:false, river:false, stars:0, unlocked:false },
+];
+
+const TIPS = {
+  plow:     'کێڵانی زەوی پێش چاندن هەوا دەباتە ناو خاکەوە و ڕیشەکان باشتر گەشە دەکەن!',
+  plant:    'چاندنی تۆ لە خاکی کۆمپۆستداردا بەرهەمی زیاتر و تەندروستتر دەدات!',
+  rotation: 'نۆبەگێڕیی بەرهەم (چاندنی جۆرێکی تر) خاک نوێ دەکاتەوە و نەخۆشی کەم دەکاتەوە!',
+  sameCrop: 'چاندنی هەمان بەرهەم لەسەر یەک زەوی هێزی خاک کەم دەکاتەوە — بەرهەمەکە بگۆڕە!',
+  water:    'ئاودان بە پێویستی خۆی بکە؛ زیادەڕۆیی لە ئاودان ڕیشەکان دەڕزێنێت و ئاو بە فیڕۆ دەدات.',
+  overwater:'ئاگاداربە! ئاوی زیادە زیان بە ڕەگی ڕووەک دەگەیەنێت و ئاوی پاکی شار کەم دەکاتەوە.',
+  drip:     'سیستەمی ئاوی دریپ ٤٠٪ ئاو پاشەکەوت دەکات و ڕاستەوخۆ ڕیشە تێر دەکات!',
+  compost:  'کۆمپۆست (پەینی سروشتی) جێگرەوەی ماددەی کیمیایییە و زیندەوەری خاک دەپارێزێت!',
+  organic:  '🐞 بەکارهێنانی مێرووی سوودبەخش و چارەسەری سروشتی بێ زیان نەخۆشیی ڕووەک لەناو دەبات!',
+  pestAlert:'🐛 ئاگاداری ئەم ڕووەکە بە! نەخۆشی گرتوویەتی — بە 🐞 چارەسەری سروشتی پاکی بکەرەوە.',
+  harvest:  'دروێنە لە کاتی خۆیدا بکە تا بەرهەمەکانت تازە و پڕنرخ بن لە بازاڕدا!',
+  feed:     'ئاژەڵی تێر و خاوێن شیر و هێلکە و خوریی باشتری هەیە، و پەینی سروشتیش دەدات!',
+  tree:     'چاندنی دار هەوا پاک دەکاتەوە، با ڕادەگرێت و ڕامانی خاک دەپارێزێت!',
+  chemical: '⚠️ زیادەڕۆیی لە ماددەی کیمیایی بەکتریا سوودبەخشەکانی خاک دەکوژێت و ئاو پیس دەکات!',
+  burn:     '🔥 سووتاندنی کێڵگە و پاشماوە ماددەی ئۆرگانیکی خاک لەناو دەبات و هەوا پیس دەکات!',
+  sell:     'فرۆشتنی بەرهەمی خۆماڵی و کارگە لە بازاڕدا داهاتێکی زۆر زیاترت پێدەدات!',
+  buy:      'تۆی باش، کۆمپۆست و ئامرازی پێشکەوتوو باشترین وەبەرهێنانن بۆ کێڵگەکەت.',
+  rain:     '🌧️ باران دەبارێت! ئەمڕۆ ئاودان پێویست نییە — سروشت خۆی خاک تێر دەکات.',
+  winter:   '❄️ زستان هات! بەفر خاک دەپارێزێت و لە بەهاردا ئاوی کانیاوەکان زیاد دەکات.',
+  festival: '🔥 جەژنە! لە ڕۆژانی جەژندا نرخی فرۆشتن لە بازاڕ ٢٥٪ بەرز دەبێتەوە!',
+  elder:    '👴 باپیرە دەڵێت: «زەوی وەک دایکە؛ هەرچەندێک ڕێزی بگریت، ئەوەندەت پێدەبەخشێت.»',
+  woman:    '👩 دراوسێ دەڵێت: «لە کارگەدا هەنار بکە بە ڕوبە هەنار، نرخەکەی سێ هێندە دەبێت!»',
+  child:    '🧒 منداڵەکە دەڵێت: «ئێمەش دار دەچێنین بۆ ئەوەی گوندەکەمان هەمیشە سەوز بێت!»',
+};
+
+const ECO_QUIZ = [
+  { q:'کام شێوازی ئاودان زۆرترین ئاو پاشەکەوت دەکات؟', opts:['ئاودانی دریپ (دڵۆپەیی)','ڕژاندنی ئاوی زۆر لە ڕۆژدا','ئاودان لە کاتی باراندا'], ans:0 },
+  { q:'بۆچی نۆبەگێڕیی بەرهەم (گۆڕینی جۆری چاندن) سوودبەخشە؟', opts:['خاک نوێ دەکاتەوە و نەخۆشی کەم دەکات','ئاوی زیاتر خەرج دەکات','بەرهەم کەم دەکاتەوە'], ans:0 },
+  { q:'سووتاندنی پاشماوەی کێڵگە چ زیانێکی هەیە؟', opts:['ماددە خۆراکییەکانی خاک دەسووتێنێت و هەوا پیس دەکات','خاک زۆر باش دەکات','ئاو زیاد دەکات'], ans:0 },
+  { q:'چی جێگرەوەیەکی سروشتییە بۆ پەینی کیمیایی؟', opts:['کۆمپۆست و پەینی ئاژەڵ','پلاستیک','سووتاندن'], ans:0 },
+  { q:'چاندنی دار لە دەوروبەری کێڵگەدا چی دەکات؟', opts:['هەوا پاک دەکاتەوە و خاک لە با دەپارێزێت','زەوی وشک دەکاتەوە','زیان بە باخ دەگەیەنێت'], ans:0 },
+  { q:'هەنگەکان جگە لە هەنگوین چ سوودێکیان بۆ باخ هەیە؟', opts:['پۆڵێنکردن و زیادکردنی بەرهەمی دارەکان','خواردنی میوەکان','وشککردنی گەڵاکان'], ans:0 },
+  { q:'کەی ئاودانی کێڵگە پێویست نییە؟', opts:['کاتی بارانبارین','کاتی هاوینی گەرم','پاش چاندن'], ans:0 },
+];
+
+const TUTORIAL_STEPS = [
+  { title:'🌱 بەخێربێیت بۆ کێڵگەی کوردستان!', body:'چەرخەی ڕۆژ و شەو هێواش و سروشتییە و هەموو پێشکەوتنەکانت خۆکارانە پاشەکەوت دەبن.' },
+  { title:'⛏️ ١. کێڵان، چاندن و چارەسەری سروشتی', body:'سەرەتا ⛏️ کێڵان و 🌱 چاندن بکە. ئەگەر نەخۆشی لەسەر ڕووەک دەرکەوت، بە 🐞 سروشتی پاکی بکەرەوە نەک 🧪 کیمیایی!' },
+  { title:'🏭 ٢. کارگە، داواکاری و دەفتەری ئامار', body:'لە 🏭 کارگە بەرهەمی خۆماڵی دروست بکە، لە 📋 داواکاری سەبەتە بنێرە، و لە 📖 دەفتەر هەموو زانیاری و ئامارەکانت ببینە.' },
+  { title:'🌅 ٣. کاتی ڕۆژ، کامێرا و جەژنەکان', body:'کامێرا بسوڕێنە (Q/E) و زووم بکە (+/-)، لە 🎨 ستایل پۆشاکی کوردی هەڵبژێرە، و لە ئێوارە و شەودا ڕووناکیی ماڵەکان و چراکان ببینە!' },
+];
+
+// ─── STATE ────────────────────────────────────────────────────
+function defaultState() {
+  return {
+    coins: 150, day: 1, season: 0, dayProgress: 0.16,
+    currentAction: null,
+    currentCity: 'halabja',
+    selectedCrop: 'pomegranate',
+    charGender: 'male',
+    outfitTheme: 'blue',
+    farmSize: 3,
+    plowTier: 1,
+    helperHired: false,
+    helperActive: true,
+    camAngle: Math.PI / 4,
+    camZoom: 1.0,
+    soundOn: true,
+    musicOn: false,
+    weather: 'clear',
+    inventory: {
+      seeds: { pomegranate:5, walnut:3 },
+      crops: {},
+      artisan: {},
+      compost: 3,
+      saplings: 2,
+      drip_system: false,
+      animalProducts: { wool:0, milk:0, honey:0, egg:0, fish:0 },
+    },
+    scores: { soil:70, water:60, env:80 },
+    stats: { harvested:0, earned:0, trees:0, orders:0, pestsCured:0, crafted:0 },
+    plots: [],
+    animals: [],
+    plantedTrees: [],
+    decorations: [],
+    missions: [],
+    townOrders: [],
+    marketMultipliers: {},
+    quizAnswered: [],
+    ecoCertEarned: false,
+    keys: {},
+    tutorialStep: -1,
+    cities: JSON.parse(JSON.stringify(CITIES)),
+  };
+}
+
+let state = defaultState();
+function getCity() { return state.cities.find(c => c.id === state.currentCity) || state.cities[0]; }
+
+function getActiveFestival(day) {
+  if (day === 3 || (day >= 20 && day % 20 === 0)) return { id:'newroz', nameKu:'🔥 جەژنی نەورۆز — ٢٥٪ نرخی زیاتر!' };
+  if (day % 5 === 0 && day % 20 === 5)  return { id:'harvest', nameKu:'🌾 جەژنی دروێنە — ٢٥٪ نرخی زیاتر!' };
+  if (day % 5 === 0 && day % 20 === 10) return { id:'autumn',  nameKu:'🍎 جەژنی پاییزە و هەنار — ٢٥٪ نرخی زیاتر!' };
+  if (day % 5 === 0 && day % 20 === 15) return { id:'yalda',   nameKu:'🕯️ شەوی یەڵدا — ٢٥٪ نرخی زیاتر!' };
+  return null;
+}
+
+// ─── SAVE / LOAD ──────────────────────────────────────────────
+function saveGame() {
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      coins: state.coins, day: state.day, season: state.season, dayProgress: state.dayProgress,
+      currentCity: state.currentCity, selectedCrop: state.selectedCrop,
+      charGender: state.charGender, outfitTheme: state.outfitTheme,
+      farmSize: state.farmSize, plowTier: state.plowTier,
+      helperHired: state.helperHired, helperActive: state.helperActive,
+      inventory: state.inventory, scores: state.scores, stats: state.stats,
+      plots: state.plots, animals: state.animals,
+      plantedTrees: state.plantedTrees, decorations: state.decorations,
+      missions: state.missions, townOrders: state.townOrders,
+      marketMultipliers: state.marketMultipliers,
+      quizAnswered: state.quizAnswered, ecoCertEarned: state.ecoCertEarned,
+      citiesMeta: state.cities.map(c => ({ id:c.id, unlocked:c.unlocked, stars:c.stars })),
+    }));
+  } catch(e) {}
+}
+
+function loadSavedGameData() {
+  try {
+    let raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) for (const k of OLD_KEYS) { raw = localStorage.getItem(k); if (raw) break; }
+    return raw ? JSON.parse(raw) : null;
+  } catch(e) { return null; }
+}
+
+function applySavedData(d) {
+  state = defaultState();
+  state.coins = d.coins ?? 150;
+  state.day = d.day ?? 1;
+  state.season = d.season ?? 0;
+  state.dayProgress = d.dayProgress ?? 0.16;
+  state.currentCity = d.currentCity || 'halabja';
+  state.selectedCrop = d.selectedCrop || 'pomegranate';
+  state.charGender = d.charGender || 'male';
+  state.outfitTheme = d.outfitTheme || 'blue';
+  state.farmSize = d.farmSize || 3;
+  state.plowTier = d.plowTier || 1;
+  state.helperHired = !!d.helperHired;
+  state.helperActive = d.helperActive !== undefined ? !!d.helperActive : true;
+  if (d.inventory) state.inventory = Object.assign(state.inventory, d.inventory);
+  if (d.scores) state.scores = Object.assign(state.scores, d.scores);
+  if (d.stats) state.stats = Object.assign(state.stats, d.stats);
+  state.plantedTrees = d.plantedTrees || [];
+  state.decorations = d.decorations || [];
+  state.missions = d.missions || [];
+  state.townOrders = d.townOrders || [];
+  state.marketMultipliers = d.marketMultipliers || {};
+  state.quizAnswered = d.quizAnswered || [];
+  state.ecoCertEarned = !!d.ecoCertEarned;
+  if (Array.isArray(d.citiesMeta)) {
+    d.citiesMeta.forEach(cm => {
+      const t = state.cities.find(c => c.id === cm.id);
+      if (t) { t.unlocked = !!cm.unlocked; t.stars = cm.stars || 0; }
+    });
+  }
+  state._pendingPlots = d.plots || null;
+  state._pendingAnimals = d.animals || null;
+}
+
+// ─── MARKET & ORDERS ──────────────────────────────────────────
+function refreshMarketMultipliers() {
+  const m = {};
+  Object.values(CROPS).forEach(c => {
+    let mult = 0.85 + Math.random() * 0.45;
+    if (c.peakSeason === state.season) mult += 0.18;
+    m[c.id] = Number(mult.toFixed(2));
+  });
+  Object.values(ANIMAL_PRODUCTS).forEach(ap => {
+    let mult = 0.85 + Math.random() * 0.4;
+    if (ap.peakSeason === state.season) mult += 0.15;
+    m[ap.id] = Number(mult.toFixed(2));
+  });
+  ARTISAN_GOODS.forEach(ag => { m[ag.id] = Number((0.92 + Math.random() * 0.36).toFixed(2)); });
+  state.marketMultipliers = m;
+}
+function getPrice(id, base) {
+  return Math.max(1, Math.round(base * (state.marketMultipliers[id] || 1) * (getActiveFestival(state.day) ? 1.25 : 1)));
+}
+function getTrendBadge(id) {
+  const mult = state.marketMultipliers[id] || 1;
+  if (mult >= 1.15) return '<span class="trend-up">📈 نرخ بەرزە</span>';
+  if (mult <= 0.90) return '<span class="trend-down">📉 نرخ نزمە</span>';
+  return '<span>➖ ئاسایی</span>';
+}
+
+function createSingleOrder() {
+  const city = getCity(), targetCity = CITIES[Math.floor(Math.random() * CITIES.length)];
+  const c1 = CROPS[city.crops[0]];
+  const animKeys = Object.keys(ANIMAL_PRODUCTS).filter(k => k !== 'fish' || city.id === 'ranya');
+  const a1 = ANIMAL_PRODUCTS[animKeys[Math.floor(Math.random() * animKeys.length)]];
+  const qty1 = 1 + Math.floor(Math.random() * 2), qty2 = 1 + Math.floor(Math.random() * 2);
+  return {
+    id: Math.random().toString(36).slice(2, 8), toCity: targetCity.nameKu,
+    reqs: [
+      { kind:'crop', id:c1.id, nameKu:c1.nameKu, emoji:c1.emoji, qty:qty1 },
+      { kind:'animal', id:a1.id, nameKu:a1.nameKu, emoji:a1.emoji, qty:qty2 },
+    ],
+    reward: c1.sellPrice * qty1 + a1.price * qty2 + 30,
+  };
+}
+function ensureTownOrders() {
+  if (!state.townOrders || state.townOrders.length === 0) state.townOrders = [createSingleOrder(), createSingleOrder(), createSingleOrder()];
+}
+function canFulfillOrder(ord) {
+  return ord.reqs.every(r => r.kind === 'crop'
+    ? (state.inventory.crops[r.id] || 0) >= r.qty
+    : (state.inventory.animalProducts[r.id] || 0) >= r.qty);
+}
+function openOrdersModal() {
+  ensureTownOrders();
+  document.getElementById('orders-list').innerHTML = state.townOrders.map((ord, idx) => {
+    const ok = canFulfillOrder(ord), reqTxt = ord.reqs.map(r => `${r.qty}× ${r.emoji} ${r.nameKu}`).join(' + ');
+    return `<div class="bazaar-item">
+      <div class="bazaar-item-info"><div class="bazaar-item-name">🚚 داواکاری بۆ ${ord.toCity}</div><div class="bazaar-item-desc">پێویستە: ${reqTxt} · پاداشت: ${ord.reward}🪙 + ⭐ژینگە</div></div>
+      <button class="bazaar-btn sell-btn" onclick="fulfillOrder(${idx})" ${ok ? '' : 'disabled'}>ناردن 🚚</button>
+    </div>`;
+  }).join('');
+  document.getElementById('orders-modal').classList.add('open');
+}
+function closeOrdersModal() { document.getElementById('orders-modal').classList.remove('open'); }
+function fulfillOrder(idx) {
+  const ord = state.townOrders[idx]; if (!ord || !canFulfillOrder(ord)) return;
+  ord.reqs.forEach(r => { if (r.kind === 'crop') state.inventory.crops[r.id] -= r.qty; else state.inventory.animalProducts[r.id] -= r.qty; });
+  state.coins += ord.reward; state.stats.earned += ord.reward; state.stats.orders++;
+  scoreChange('env', +4); scoreChange('soil', +2);
+  state.townOrders[idx] = createSingleOrder();
+  updateHUD(); updateInventoryDisplay();
+  showNotification(`🚚 بارەکە نێردرا بۆ ${ord.toCity}! +${ord.reward} 🪙`);
+  playChime(); starBurst(); saveGame(); openOrdersModal();
+}
+function refreshOrdersPaid() {
+  if (state.coins < 10) { showNotification('پارەی پێویستت نییە!'); return; }
+  state.coins -= 10; state.townOrders = [createSingleOrder(), createSingleOrder(), createSingleOrder()];
+  updateHUD(); saveGame(); openOrdersModal();
+}
+
+// ─── MISSIONS ─────────────────────────────────────────────────
+function initMissions() {
+  const c = getCity(), crop1 = CROPS[c.crops[0]];
+  state.missions = [
+    { id:'plow3',    text:'٣ پارچە زەوی بکێڵە',          target:3, progress:0, done:false, reward:30 },
+    { id:'plant3',   text:'٣ تۆ بچێنە',                  target:3, progress:0, done:false, reward:30 },
+    { id:'harvest2', text:`٢ جار ${crop1.nameKu} دروێنە بکە`, target:2, progress:0, done:false, reward:50 },
+    { id:'feed3',    text:'٣ ئاژەڵ تێر بکە',              target:3, progress:0, done:false, reward:45 },
+    { id:'tree1',    text:'١ دار بچێنە بۆ ژینگە',        target:1, progress:0, done:false, reward:35 },
+    { id:'sell1',    text:'بەرهەمێک لە بازاڕ بفرۆشە',     target:1, progress:0, done:false, reward:40 },
+  ];
+  renderMissions();
+}
+function missionProgress(id, n=1) {
+  const m = state.missions.find(x => x.id === id);
+  if (!m || m.done) return;
+  m.progress = Math.min(m.target, m.progress + n);
+  if (m.progress >= m.target) {
+    m.done = true; state.coins += m.reward; state.stats.earned += m.reward; updateHUD();
+    showNotification(`🏆 ئامانج تەواو بوو! +${m.reward} 🪙`);
+    playChime(); starBurst();
+    if (state.missions.every(x => x.done)) unlockNextCity();
+  }
+  renderMissions(); saveGame();
+}
+function renderMissions() {
+  document.getElementById('mission-list').innerHTML = state.missions.map(m =>
+    `<div class="mission-row ${m.done?'mission-done':''}"><span>${m.text}</span><span class="mission-prog">${m.done ? '✅' : `${m.progress}/${m.target}`}</span></div>`
+  ).join('');
+}
+function toggleMissions() {
+  const p = document.getElementById('mission-panel'); p.classList.toggle('collapsed');
+  document.getElementById('mission-toggle-icon').textContent = p.classList.contains('collapsed') ? '▸' : '▾';
+}
+function unlockNextCity() {
+  const idx = state.cities.findIndex(c => c.id === state.currentCity);
+  if (state.cities[idx]) state.cities[idx].stars = 3;
+  if (idx >= 0 && idx + 1 < state.cities.length) {
+    state.cities[idx + 1].unlocked = true;
+    showNotification(`🏙️ شاری نوێ کرایەوە: ${state.cities[idx + 1].nameKu}!`);
+    starBurst(100); starBurst(300); starBurst(500);
+  }
+  saveGame();
+}
+
+// ─── THREE.JS HIGH-QUALITY RENDERER & LIGHTING ────────────────
+let renderer, scene, camera, clock;
+let worldGroup, farmerGroup, helperGroup = null, festivalGroup = null, waterwheelGroup = null, starsGroup = null;
+let groundMesh, mountainGroup = null, riverMesh = null;
+let plotMeshes = [], animalMeshes = [], villagerMeshes = [], treeCanopies = [], bushCanopies = [];
+let mountainSnowMeshes = [], particles = [], flameMeshes = [], glowWindows = [], glowLanterns = [], smokePuffs = [];
+let birdMeshes = [], butterflyMeshes = [];
+let sunLight, hemiLight, nightPointLight, skyDomeMesh;
+let currentCamAngle = Math.PI / 4;
+
+// Pre-allocated colors for smooth zero-GC day/night blending
+const _cSky = new THREE.Color(), _cFog = new THREE.Color(), _cSun = new THREE.Color();
+const _cHemiSky = new THREE.Color(), _cHemiGnd = new THREE.Color();
+
+function initThree() {
+  const canvas = document.getElementById('game-canvas');
+  renderer = new THREE.WebGLRenderer({ canvas, antialias:true, powerPreference:'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 0.94;
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x6db3df);
+  scene.fog = new THREE.FogExp2(0x9dcce0, 0.0068);
+  clock = new THREE.Clock();
+
+  const aspect = window.innerWidth / window.innerHeight, d = 15.5;
+  camera = new THREE.OrthographicCamera(-d*aspect, d*aspect, d, -d, 0.1, 600);
+  camera.position.set(30, 29, 30);
+  camera.lookAt(0, 0, 0);
+
+  // Rich Hemisphere + Key Directional Sun + Warm Night/Village Light
+  hemiLight = new THREE.HemisphereLight(0x9bd2f5, 0x3b4d2b, 0.56);
+  scene.add(hemiLight);
+
+  sunLight = new THREE.DirectionalLight(0xfff1d0, 1.05);
+  sunLight.position.set(22, 34, 18);
+  sunLight.castShadow = true;
+  const smSize = window.innerWidth < 768 ? 1024 : 2048;
+  sunLight.shadow.mapSize.set(smSize, smSize);
+  sunLight.shadow.camera.near = 2;
+  sunLight.shadow.camera.far = 140;
+  sunLight.shadow.camera.left = -36; sunLight.shadow.camera.right = 36;
+  sunLight.shadow.camera.top  =  36; sunLight.shadow.camera.bottom = -36;
+  sunLight.shadow.bias = -0.0005;
+  sunLight.shadow.normalBias = 0.02;
+  scene.add(sunLight);
+
+  nightPointLight = new THREE.PointLight(0xff9e44, 0, 34, 1.6);
+  nightPointLight.position.set(14, 4.5, -2);
+  scene.add(nightPointLight);
+
+  worldGroup = new THREE.Group();
+  scene.add(worldGroup);
+  buildCityWorld();
+
+  window.addEventListener('resize', onResize);
+  canvas.addEventListener('click', onCanvasClick);
+  canvas.addEventListener('touchend', onCanvasTap, { passive:false });
+  canvas.addEventListener('wheel', onCanvasWheel, { passive:false });
+  document.addEventListener('keydown', e => { state.keys[e.key] = true; handleKeyDown(e); });
+  document.addEventListener('keyup',   e => { state.keys[e.key] = false; });
+  animate();
+}
+
+function makeMat(color, roughness=0.86, metalness=0.04, opts={}) {
+  return new THREE.MeshStandardMaterial({ color, flatShading:true, roughness, metalness, ...opts });
+}
+
+function makeMesh(geo, color, x=0, y=0, z=0, cast=true, rough=0.86) {
+  const m = new THREE.Mesh(geo, makeMat(color, rough));
+  m.position.set(x, y, z);
+  m.castShadow = cast;
+  m.receiveShadow = true;
+  return m;
+}
+
+// ─── BUILD CITY WORLD ─────────────────────────────────────────
+function buildCityWorld() {
+  while (worldGroup.children.length > 0) worldGroup.remove(worldGroup.children[0]);
+  plotMeshes = []; animalMeshes = []; villagerMeshes = [];
+  treeCanopies = []; bushCanopies = []; mountainSnowMeshes = [];
+  particles = []; flameMeshes = []; glowWindows = []; glowLanterns = [];
+  smokePuffs = []; birdMeshes = []; butterflyMeshes = [];
+  helperGroup = null; festivalGroup = null; waterwheelGroup = null; starsGroup = null; riverMesh = null;
+
+  const city = getCity();
+  buildSeamlessTerrain(city);
+  buildTerracedFarm();
+  buildSculptedMountains(city);
+  if (city.river) { buildRiver(); buildWatermill(); }
+  buildCityLandmark(city);
+  buildVillageHouses();
+  buildWorkshop();
+  if (state.plowTier >= 3) buildTractor();
+  buildOrchardAndTrees(city);
+  buildDecorations();
+  buildPlayerDecorations();
+  buildVillagers();
+  buildCityAnimals(city);
+  buildWildlife();
+  buildFarmer();
+  if (state.helperHired) buildHelper();
+  buildFestivalDecor();
+  buildSkyDome(city);
+  applySeasonVisuals(false);
+  applyDayNightVisuals();
+}
+
+// Seamless 260x260 vertex-colored undulating terrain — zero cut-off edges!
+function buildSeamlessTerrain(city) {
+  const size = 260, segs = 60;
+  const geo = new THREE.PlaneGeometry(size, size, segs, segs);
+  geo.rotateX(-Math.PI / 2);
+
+  const pos = geo.attributes.position;
+  const colors = new Float32Array(pos.count * 3);
+  const baseC = new THREE.Color(city.groundColor || 0x4b7f3a);
+  const hillC = baseC.clone().offsetHSL(0.01, -0.06, -0.08);
+  const ridgeC = new THREE.Color(0x6d685f);
+  const tmpC = new THREE.Color();
+
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    const dist = Math.hypot(x, z);
+    let y = 0;
+
+    if (dist > 22) {
+      const t = Math.min(1, (dist - 22) / 50);
+      const wave = Math.sin(x * 0.09) * Math.cos(z * 0.08) * 3.8 + Math.sin(x * 0.19 + z * 0.15) * 1.4;
+      const mountainBoost = city.mountains ? (t * t * 14) : (t * t * 4.5);
+      // Keep river channel corridor lower on left/front
+      const riverDip = (city.river && z > 8 && z < 26) ? 0.25 : 1;
+      y = Math.max(-0.4, (wave * t + mountainBoost) * riverDip);
+    } else if (dist > 11) {
+      y = (Math.sin(x * 0.25) + Math.cos(z * 0.22)) * 0.14;
+    }
+    pos.setY(i, y);
+
+    if (y > 9.5) tmpC.copy(ridgeC).lerp(hillC, 0.25);
+    else if (y > 2.2) tmpC.copy(baseC).lerp(hillC, Math.min(1, y / 7));
+    else tmpC.copy(baseC).offsetHSL(0, 0, (Math.sin(x * 0.4 + z * 0.3) * 0.03));
+
+    colors[i * 3]     = tmpC.r;
+    colors[i * 3 + 1] = tmpC.g;
+    colors[i * 3 + 2] = tmpC.b;
+  }
+
+  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  geo.computeVertexNormals();
+
+  groundMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    flatShading: true,
+    roughness: 0.92,
+    metalness: 0.02,
+  }));
+  groundMesh.receiveShadow = true;
+  worldGroup.add(groundMesh);
+}
+
+function buildTerracedFarm() {
+  const n = state.farmSize || 3, pSz = 2.85, gap = 0.34;
+  const sx = -((n - 1) * (pSz + gap)) / 2, sz = -((n - 1) * (pSz + gap)) / 2;
+  const prevPlots = state._pendingPlots || state.plots || [], newPlots = [];
+
+  // Stone terraced foundation pad underneath all plots
+  const padW = n * (pSz + gap) + 1.1;
+  const pad = makeMesh(new THREE.BoxGeometry(padW, 0.22, padW), 0x6f6556, 0, 0.05, 0, false, 0.95);
+  worldGroup.add(pad);
+
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const px = sx + c * (pSz + gap), pz = sz + r * (pSz + gap), idx = r * n + c;
+    const base = makeMesh(new THREE.BoxGeometry(pSz, 0.24, pSz), 0x7c6438, px, 0.16, pz, false, 0.92);
+    worldGroup.add(base);
+    const soil = new THREE.Mesh(new THREE.BoxGeometry(pSz - 0.14, 0.12, pSz - 0.14), makeMat(0x5c3a1e, 0.94));
+    soil.position.set(px, 0.29, pz); soil.receiveShadow = true; soil.userData.plotIndex = idx;
+    worldGroup.add(soil);
+    buildPlotBorder(px, pz, pSz);
+
+    const old = prevPlots[idx];
+    newPlots.push(old ? { ...old, index:idx, x:px, z:pz, row:r, col:c } : {
+      index:idx, x:px, z:pz, row:r, col:c, state:'empty',
+      cropType:null, lastCrop:null, sameCropStreak:0,
+      growthStage:0, growthTimer:0, hasCompost:false, hasDrip:false, usedChemical:false, hasPests:false,
+    });
+    plotMeshes.push({ soil, base, plant:null, dripPipe:null, furrows:null });
+  }
+  state.plots = newPlots; state._pendingPlots = null;
+  state.plots.forEach(p => updatePlotVisual(p));
+}
+
+function buildPlotBorder(x, z, size) {
+  const half = size / 2, n = 4;
+  [[x-half,z],[x+half,z],[x,z-half],[x,z+half]].forEach(([px,pz], i) => {
+    for (let j = 0; j < n; j++) {
+      worldGroup.add(makeMesh(
+        new THREE.BoxGeometry(i<2 ? 0.16 : size/n - 0.04, 0.16, i<2 ? size/n - 0.04 : 0.16),
+        new THREE.Color().setHSL(0.08, 0.14, 0.42 + (j % 2) * 0.06),
+        i<2 ? px : px + (j-1.5)*(size/n), 0.25, i<2 ? pz + (j-1.5)*(size/n) : pz, true, 0.9
+      ));
+    }
+  });
+}
+
+function buildSculptedMountains(city) {
+  mountainGroup = new THREE.Group();
+  const peaks = city.mountains ? [
+    {x:-46,z:-44,h:28,r:18,c:0x3f6532},{x:-26,z:-54,h:34,r:22,c:0x4b723b},
+    {x: 12,z:-52,h:26,r:19,c:0x3b5e2f},{x: 42,z:-42,h:24,r:17,c:0x456b38},
+    {x:-56,z:-12,h:20,r:15,c:0x3e6232},{x: 52,z:-10,h:19,r:14,c:0x4b6e3c},
+    {x: 46,z: 36,h:16,r:13,c:0x466838},
+  ] : [
+    {x:-48,z:-52,h:14,r:18,c:0x6d7d40},{x:28,z:-54,h:13,r:16,c:0x627238},
+  ];
+  peaks.forEach((m, idx) => {
+    const g = new THREE.Group();
+    const main = makeMesh(new THREE.ConeGeometry(m.r, m.h, 6 + (idx % 2)), m.c, 0, m.h/2 - 1, 0, false, 0.94);
+    main.rotation.y = idx * 0.9;
+    g.add(main);
+    // Secondary shoulder peak for natural sculpted silhouette
+    const sub = makeMesh(new THREE.ConeGeometry(m.r * 0.68, m.h * 0.65, 5), m.c, m.r * 0.45, m.h * 0.32 - 1, m.r * 0.2, false, 0.94);
+    sub.rotation.y = idx * 1.4;
+    g.add(sub);
+
+    const snow = makeMesh(new THREE.ConeGeometry(m.r * 0.34, m.h * 0.3, 6), 0xdce6f2, 0, m.h - 1.2, 0, false, 0.75);
+    snow.rotation.y = idx * 0.9;
+    snow.visible = false;
+    g.add(snow);
+    mountainSnowMeshes.push(snow);
+
+    g.position.set(m.x, 0, m.z);
+    mountainGroup.add(g);
+  });
+  worldGroup.add(mountainGroup);
+}
+
+function buildRiver() {
+  const curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-55, 0.08, 19), new THREE.Vector3(-34, 0.08, 14),
+    new THREE.Vector3(-22, 0.08, 16), new THREE.Vector3(-12, 0.08, 20),
+    new THREE.Vector3( -2, 0.08, 17), new THREE.Vector3( 14, 0.08, 22),
+    new THREE.Vector3( 42, 0.08, 19),
+  ]);
+  const rGeo = new THREE.TubeGeometry(curve, 44, 1.45, 5, false);
+  riverMesh = new THREE.Mesh(rGeo, new THREE.MeshStandardMaterial({
+    color: 0x2692c8, flatShading: true, roughness: 0.2, metalness: 0.15, transparent: true, opacity: 0.92
+  }));
+  riverMesh.receiveShadow = true;
+  worldGroup.add(riverMesh);
+
+  // Riverbank stones & reeds along the curve
+  const pts = curve.getPoints(24);
+  pts.forEach((pt, idx) => {
+    [-1.65, 1.65].forEach((off, side) => {
+      if ((idx + side) % 2 === 0) {
+        worldGroup.add(makeMesh(new THREE.DodecahedronGeometry(0.32 + (idx%3)*0.08, 0), 0x7b8387, pt.x + (side?-0.3:0.3), 0.14, pt.z + off, true, 0.9));
+      }
+      if (idx % 3 === 0) {
+        worldGroup.add(makeMesh(new THREE.ConeGeometry(0.12, 0.55, 4), 0x3b7a34, pt.x, 0.3, pt.z + off * 1.15, false));
+      }
+    });
+  });
+
+  // Stone-lined irrigation canal from river toward farm
+  worldGroup.add(makeMesh(new THREE.BoxGeometry(0.85, 0.12, 13.5), 0x756c60, -10.5, 0.08, 10.2, false, 0.92));
+  const chan = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 13.3), makeMat(0x2ca2dc, 0.2, 0.12));
+  chan.position.set(-10.5, 0.11, 10.2); worldGroup.add(chan);
+
+  // Little wooden footbridge across the irrigation canal
+  const fb = new THREE.Group();
+  for (let i = -2; i <= 2; i++) fb.add(makeMesh(new THREE.BoxGeometry(0.28, 0.1, 1.6), 0x7c502b, i*0.32, 0.25, 0));
+  fb.rotation.y = Math.PI / 2;
+  fb.position.set(-10.5, 0, 8.2);
+  worldGroup.add(fb);
+}
+
+function buildWatermill() {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.BoxGeometry(2.8, 2.3, 2.5), 0x9b8973, 0, 1.15, 0));
+  const roof = makeMesh(new THREE.ConeGeometry(2.2, 1.3, 4), 0x6e431f, 0, 2.9, 0);
+  roof.rotation.y = Math.PI / 4; g.add(roof);
+  waterwheelGroup = new THREE.Group();
+  waterwheelGroup.add(makeMesh(new THREE.TorusGeometry(1.1, 0.11, 5, 12), 0x563518, 0, 0, 0));
+  for (let i = 0; i < 4; i++) {
+    const spoke = makeMesh(new THREE.BoxGeometry(2.2, 0.12, 0.16), 0x7b4c24, 0, 0, 0);
+    spoke.rotation.z = (i * Math.PI) / 4; waterwheelGroup.add(spoke);
+  }
+  waterwheelGroup.position.set(0, 0.95, 1.48);
+  g.add(waterwheelGroup);
+  g.position.set(-23.5, 0, 13.8);
+  worldGroup.add(g);
+}
+
+function buildWildlife() {
+  for (let i = 0; i < 4; i++) {
+    const b = new THREE.Group();
+    const lw = makeMesh(new THREE.BoxGeometry(0.45, 0.05, 0.16), 0xEAECEE, -0.22, 0, 0, false);
+    const rw = makeMesh(new THREE.BoxGeometry(0.45, 0.05, 0.16), 0xEAECEE,  0.22, 0, 0, false);
+    b.add(lw); b.add(rw);
+    b.userData = { lw, rw, r: 10 + i * 3, spd: 0.35 + i * 0.05, h: 11 + i * 1.2, phase: i * 1.5 };
+    worldGroup.add(b); birdMeshes.push(b);
+  }
+  const bCols = [0xF1C40F, 0xEC407A, 0x29B6F6, 0xFF7043, 0xAB47BC];
+  [[-11,-5],[-11,-1],[7,-10],[-4,-10],[2,8]].forEach(([bx, bz], i) => {
+    const bf = new THREE.Group();
+    bf.add(makeMesh(new THREE.PlaneGeometry(0.26, 0.2), bCols[i % bCols.length], -0.1, 0, 0, false));
+    bf.add(makeMesh(new THREE.PlaneGeometry(0.26, 0.2), bCols[i % bCols.length],  0.1, 0, 0, false));
+    bf.children.forEach(w => { w.material.side = THREE.DoubleSide; });
+    bf.userData = { bx, bz, phase: i * 1.3 };
+    bf.position.set(bx, 1.6, bz);
+    worldGroup.add(bf); butterflyMeshes.push(bf);
+  });
+}
+
+function buildCityLandmark(city) {
+  const g = new THREE.Group(), type = city.landmark || 'halabja';
+  if (type === 'erbil' || type === 'citadel') {
+    g.add(makeMesh(new THREE.CylinderGeometry(7.5, 9.2, 3.2, 10), 0x9c7844, 0, 1.6, 0));
+    g.add(makeMesh(new THREE.CylinderGeometry(7.2, 7.2, 1.4, 10), 0xb89358, 0, 3.8, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(2.4, 2.2, 1.2), 0x7a4e26, 0, 3.9, 6.8));
+    g.add(makeMesh(new THREE.CylinderGeometry(0.55, 0.7, 5.2, 8), 0xaa8248, -3.5, 6.2, 1.5));
+    g.add(makeMesh(new THREE.ConeGeometry(0.65, 1.4, 8), 0x2471A3, -3.5, 9.4, 1.5));
+    g.position.set(-4, 0, -24);
+  } else if (type === 'bridge') {
+    for (let i = -3; i <= 3; i += 2) g.add(makeMesh(new THREE.BoxGeometry(0.8, 1.9, 2.6), 0x9b8669, i, 0.95, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(8.5, 0.55, 2.8), 0xae9879, 0, 2.1, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(8.5, 0.45, 0.25), 0x8d785c, 0, 2.55, -1.25));
+    g.add(makeMesh(new THREE.BoxGeometry(8.5, 0.45, 0.25), 0x8d785c, 0, 2.55,  1.25));
+    g.position.set(-15, 0, 19); g.rotation.y = 0.25;
+  } else if (type === 'lake') {
+    const lake = new THREE.Mesh(new THREE.CircleGeometry(7.5, 14), makeMat(0x2692c8, 0.2, 0.15));
+    lake.rotation.x = -Math.PI / 2; lake.position.y = 0.08; g.add(lake);
+    g.add(makeMesh(new THREE.BoxGeometry(1.4, 0.25, 4.5), 0x7c4820, 4.5, 0.35, -3.5));
+    g.add(makeMesh(new THREE.BoxGeometry(1.2, 0.45, 2.4), 0x5e2c0a, 1.5, 0.28, 0.5));
+    g.add(makeMesh(new THREE.CylinderGeometry(0.05, 0.05, 1.8, 4), 0x5D3A1A, 1.5, 1.2, 0.5));
+    g.position.set(-22, 0, 18);
+  } else if (type === 'arch') {
+    g.add(makeMesh(new THREE.BoxGeometry(1.4, 4.4, 1.4), 0x8f8f82, -2.1, 2.2, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(1.4, 4.4, 1.4), 0x8f8f82,  2.1, 2.2, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(5.8, 1.1, 1.6), 0x7c7c6f,  0,   4.8, 0));
+    g.position.set(-14, 0, -20);
+  } else if (type === 'tower') {
+    g.add(makeMesh(new THREE.CylinderGeometry(2.2, 2.8, 5.2, 6), 0x9b8662, 0, 2.6, 0));
+    g.add(makeMesh(new THREE.ConeGeometry(2.5, 1.6, 6), 0x6e5a10, 0, 6.0, 0));
+    g.position.set(-16, 0, -18);
+  } else {
+    // Refined Halabja stone monument & emerald basin (balanced non-glaring stone)
+    g.add(makeMesh(new THREE.CylinderGeometry(3.2, 3.6, 0.55, 8), 0x8f999d, 0, 0.28, 0, true, 0.9));
+    g.add(makeMesh(new THREE.CylinderGeometry(2.4, 2.6, 0.25, 8), 0x1e7844, 0, 0.62, 0, false, 0.7));
+    g.add(makeMesh(new THREE.BoxGeometry(0.65, 3.8, 0.65), 0xb8c2c7, -1.25, 2.3, 0, true, 0.85));
+    g.add(makeMesh(new THREE.BoxGeometry(0.65, 3.8, 0.65), 0xb8c2c7,  1.25, 2.3, 0, true, 0.85));
+    g.add(makeMesh(new THREE.BoxGeometry(3.2, 0.5, 0.65), 0x9aa4a9, 0, 4.2, 0, true, 0.85));
+    g.add(makeMesh(new THREE.SphereGeometry(0.8, 6, 5), 0x248f50, 0, 4.9, 0, true, 0.75));
+    g.position.set(-18, 0, -18);
+  }
+  worldGroup.add(g);
+}
+
+// Authentic Kurdish stone village houses with timber roof beams & porch
+function buildVillageHouses() {
+  const makeHouse = (wallColor) => {
+    const g = new THREE.Group();
+    // Stone foundation plinth
+    g.add(makeMesh(new THREE.BoxGeometry(6.3, 0.65, 5.3), 0x777067, 0, 0.32, 0, true, 0.94));
+    // Main plastered/stone wall
+    g.add(makeMesh(new THREE.BoxGeometry(6.0, 3.1, 5.0), wallColor, 0, 2.1, 0, true, 0.9));
+    // Visible stone masonry blocks
+    for (let i = 0; i < 18; i++) {
+      g.add(makeMesh(new THREE.BoxGeometry(0.45 + (i%3)*0.22, 0.28, 0.12),
+        new THREE.Color().setHSL(0.08, 0.18, 0.35 + (i%4)*0.06),
+        -2.4 + (i % 6) * 0.95, 0.8 + Math.floor(i / 6) * 0.95, 2.51, false, 0.95));
+    }
+    // Traditional flat timber-and-mud roof + protruding log beams (دارەڕا)
+    g.add(makeMesh(new THREE.BoxGeometry(6.5, 0.32, 5.5), 0x795d2d, 0, 3.78, 0, true, 0.92));
+    for (let i = -2; i <= 2; i++) {
+      g.add(makeMesh(new THREE.CylinderGeometry(0.09, 0.09, 5.9, 5), 0x4e321a, i * 1.15, 3.58, 0, true, 0.9));
+    }
+    // Arched wooden door + stone step
+    g.add(makeMesh(new THREE.BoxGeometry(1.4, 0.2, 0.6), 0x6f685f, 0, 0.1, 2.75, false, 0.95));
+    g.add(makeMesh(new THREE.BoxGeometry(0.95, 1.65, 0.15), 0x4a2c10, 0, 1.0, 2.54, false, 0.88));
+    // Glowing windows with wooden frames
+    [-1.85, 1.85].forEach(x => {
+      g.add(makeMesh(new THREE.BoxGeometry(0.95, 0.85, 0.1), 0x4e321a, x, 2.0, 2.52, false, 0.9));
+      const win = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.65, 0.12), new THREE.MeshBasicMaterial({ color:0x6ea8c9 }));
+      win.position.set(x, 2.0, 2.54); g.add(win); glowWindows.push(win);
+    });
+    // Stone chimney + clay pot on roof
+    g.add(makeMesh(new THREE.BoxGeometry(0.65, 1.25, 0.65), 0x68625b, 2.0, 4.5, 1.0, true, 0.95));
+    const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 0), new THREE.MeshStandardMaterial({ color:0xd5d8dc, transparent:true, opacity:0.55, flatShading:true }));
+    puff.position.set(2.0, 5.4, 1.0); puff.userData.baseY = 5.4; g.add(puff); smokePuffs.push(puff);
+    return g;
+  };
+  const h1 = makeHouse(0xb88b4a); h1.position.set(17, 0, -6); worldGroup.add(h1);
+  const h2 = makeHouse(0xad8143); h2.position.set(22, 0, 7); h2.scale.setScalar(0.78); worldGroup.add(h2);
+}
+
+function buildWorkshop() {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.BoxGeometry(3.8, 2.5, 3.2), 0x8f6b4e, 0, 1.25, 0, true, 0.92));
+  const roof = makeMesh(new THREE.ConeGeometry(2.8, 1.3, 4), 0x612a0c, 0, 3.15, 0, true, 0.9);
+  roof.rotation.y = Math.PI / 4; g.add(roof);
+  g.add(makeMesh(new THREE.CylinderGeometry(0.55, 0.75, 1.1, 8), 0x9c4e18, 2.4, 0.55, 0.6));
+  const ember = new THREE.Mesh(new THREE.SphereGeometry(0.28, 5, 4), new THREE.MeshBasicMaterial({ color:0xFF7022 }));
+  ember.position.set(2.4, 1.05, 0.6); g.add(ember);
+  g.position.set(-14.5, 0, 5.5);
+  g.traverse(obj => { obj.userData.isWorkshop = true; });
+  worldGroup.add(g);
+}
+
+function buildTractor() {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.BoxGeometry(2.0, 0.9, 1.3), 0xa93226, 0, 0.8, 0, true, 0.65));
+  g.add(makeMesh(new THREE.BoxGeometry(0.95, 0.9, 1.1), 0xc0392b, -0.45, 1.55, 0, true, 0.65));
+  [[-0.6,0.55,0.75,0.55],[-0.6,0.55,-0.75,0.55],[0.75,0.35,0.65,0.35],[0.75,0.35,-0.65,0.35]].forEach(([x,y,z,r]) => {
+    const w = makeMesh(new THREE.CylinderGeometry(r, r, 0.32, 8), 0x212426, x, y, z, true, 0.9);
+    w.rotation.x = Math.PI / 2; g.add(w);
+  });
+  g.position.set(-7.5, 0, -9.5); worldGroup.add(g);
+}
+
+function createFruitTreeMesh(x, z, fruitColor=0xB71C1C) {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.CylinderGeometry(0.13, 0.22, 1.65, 6), 0x58381d, 0, 0.82, 0, true, 0.94));
+  [0, 1, 2].forEach(i => {
+    const c = makeMesh(new THREE.DodecahedronGeometry(0.92 + (i%2)*0.22, 0), [0x267335, 0x318c42, 0x22662e][i],
+      (i-1)*0.28, 1.85 + i*0.44, ((i+1)%2 - 0.5)*0.3, true, 0.88);
+    g.add(c); treeCanopies.push(c);
+  });
+  if (fruitColor) {
+    for (let i = 0; i < 4; i++) {
+      const ang = (i * Math.PI) / 2;
+      g.add(makeMesh(new THREE.SphereGeometry(0.14, 5, 4), fruitColor, Math.cos(ang)*0.7, 1.7 + (i%2)*0.45, Math.sin(ang)*0.7, false, 0.5));
+    }
+  }
+  g.position.set(x, 0, z); return g;
+}
+
+function buildOrchardAndTrees(city) {
+  const primaryCrop = CROPS[city.crops[0]], fruitCol = primaryCrop && primaryCrop.style === 'orchard' ? primaryCrop.color : 0xB71C1C;
+  [[-13,-9],[-13,-4.5],[-13,0],[9,-10],[9,-14],[4,-12],[0,-12],[-4,-12]].forEach(([x,z]) => worldGroup.add(createFruitTreeMesh(x, z, fruitCol)));
+  (state.plantedTrees || []).forEach(t => worldGroup.add(createFruitTreeMesh(t.x, t.z, fruitCol)));
+  [[-21,-15],[-25,-9],[-29,-4],[26,-20],[29,-11]].forEach(([x,z]) => {
+    const g = new THREE.Group();
+    g.add(makeMesh(new THREE.CylinderGeometry(0.22, 0.34, 2.6, 6), 0x482c14, 0, 1.3, 0, true, 0.94));
+    const c = makeMesh(new THREE.DodecahedronGeometry(2.05, 1), 0x1b5227, 0, 3.55, 0, true, 0.88);
+    g.add(c); treeCanopies.push(c); g.position.set(x, 0, z); worldGroup.add(g);
+  });
+  for (let i = 0; i < 18; i++) {
+    const bx = (Math.random()-0.5)*58, bz = (Math.random()-0.5)*58;
+    if (Math.abs(bx) > 14 || Math.abs(bz) > 14) {
+      const b = makeMesh(new THREE.DodecahedronGeometry(0.45 + Math.random()*0.25, 0), new THREE.Color().setHSL(0.3 + Math.random()*0.05, 0.55, 0.28), bx, 0.35, bz, true, 0.9);
+      bushCanopies.push(b); worldGroup.add(b);
+    }
+  }
+}
+
+function buildDecorations() {
+  [[-8.5,12.5],[8.5,12.5],[0,12.5]].forEach(([x,z]) => {
+    const h = makeMesh(new THREE.CylinderGeometry(0.6, 0.6, 0.8, 8), 0xC6972C, x, 0.4, z, true, 0.92);
+    h.rotation.x = Math.PI/2; worldGroup.add(h);
+  });
+  // Clay amphorae (گۆزە) near the stone house
+  [[14.2, -3.8], [14.7, -4.4]].forEach(([x, z]) => {
+    worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.18, 0.26, 0.55, 7), 0xa85828, x, 0.28, z, true, 0.8));
+  });
+  for (let i = -5; i <= 5; i++) {
+    worldGroup.add(makeMesh(new THREE.BoxGeometry(0.15, 1.2, 0.15), 0x6e421f, i*2, 0.6, -10.5));
+    if (i < 5) worldGroup.add(makeMesh(new THREE.BoxGeometry(2, 0.1, 0.1), 0x6e421f, i*2 + 1, 0.9, -10.5));
+  }
+  [[13.5,6.8],[13.5,8.0],[13.5,9.2]].forEach(([x,z]) => {
+    worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.32, 0.4, 0.65, 6), 0xD4AC0D, x, 0.32, z, true, 0.85));
+    worldGroup.add(makeMesh(new THREE.ConeGeometry(0.45, 0.25, 6), 0x6e421f, x, 0.75, z));
+  });
+  worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.95, 1.0, 0.55, 8), 0x7b7872, -6, 0.27, -8.5));
+  const wellRim = makeMesh(new THREE.TorusGeometry(0.85, 0.1, 6, 10), 0x5c5a55, -6, 0.55, -8.5);
+  wellRim.rotation.x = Math.PI / 2; worldGroup.add(wellRim);
+}
+
+function buildPlayerDecorations() { (state.decorations || []).forEach(dec => worldGroup.add(createDecorMesh(dec.id, dec.x, dec.z))); }
+function createDecorMesh(id, x, z) {
+  const g = new THREE.Group();
+  if (id === 'flowers') {
+    g.add(makeMesh(new THREE.BoxGeometry(1.4, 0.15, 0.8), 0x58381d, 0, 0.08, 0));
+    [-0.4, 0, 0.4].forEach((ox, idx) => g.add(makeMesh(new THREE.SphereGeometry(0.18, 4, 3), [0xEC407A, 0xF1C40F, 0xE53935][idx], ox, 0.3, (idx%2?0.15:-0.15), false, 0.8)));
+  } else if (id === 'lantern') {
+    g.add(makeMesh(new THREE.CylinderGeometry(0.08, 0.1, 1.8, 5), 0x482c14, 0, 0.9, 0));
+    const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.4, 0.35), new THREE.MeshBasicMaterial({ color:0xFFDD44 }));
+    bulb.position.set(0, 1.9, 0); g.add(bulb); glowLanterns.push(bulb);
+    g.add(makeMesh(new THREE.ConeGeometry(0.32, 0.25, 4), 0x802820, 0, 2.2, 0));
+  } else if (id === 'scarecrow') {
+    g.add(makeMesh(new THREE.CylinderGeometry(0.06, 0.08, 1.9, 5), 0x58381d, 0, 0.95, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(1.3, 0.1, 0.1), 0x58381d, 0, 1.4, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.45, 0.6, 0.3), 0x1F618D, 0, 1.25, 0));
+    g.add(makeMesh(new THREE.SphereGeometry(0.24, 5, 4), 0xD4AC0D, 0, 1.75, 0));
+    g.add(makeMesh(new THREE.ConeGeometry(0.38, 0.25, 6), 0x6e421f, 0, 2.02, 0));
+  } else {
+    [-0.4, 0.4].forEach(ox => g.add(makeMesh(new THREE.CylinderGeometry(0.38, 0.42, 0.08, 6), 0x7f8c8d, ox, 0.05, ox*0.3, false)));
+  }
+  g.position.set(x, 0, z); return g;
+}
+
+function buildFestivalDecor() {
+  const fest = getActiveFestival(state.day), banner = document.getElementById('festival-banner');
+  if (!fest) { banner.classList.remove('visible'); return; }
+  banner.textContent = fest.nameKu; banner.classList.add('visible');
+  festivalGroup = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const log = makeMesh(new THREE.CylinderGeometry(0.14, 0.14, 1.6, 5), 0x482c14, 0, 0.2, 0);
+    log.rotation.z = Math.PI / 2; log.rotation.y = (i * Math.PI) / 4; festivalGroup.add(log);
+  }
+  const f1 = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.6, 5), new THREE.MeshBasicMaterial({ color:0xFF5722 }));
+  f1.position.y = 1.0; festivalGroup.add(f1); flameMeshes.push(f1);
+  const f2 = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.2, 5), new THREE.MeshBasicMaterial({ color:0xFFD700 }));
+  f2.position.y = 0.9; festivalGroup.add(f2); flameMeshes.push(f2);
+  festivalGroup.position.set(11.5, 0, 1.5); worldGroup.add(festivalGroup);
+}
+
+// ─── KURDISH CHARACTERS ───────────────────────────────────────
+function createKurdishPerson({ gender='male', role='adult', jacketColor, sashColor, scarfColor, dressColor, scale=1 }) {
+  const g = new THREE.Group(), isFemale = gender === 'female';
+  if (isFemale) {
+    g.add(makeMesh(new THREE.BoxGeometry(0.56, 0.85, 0.38), dressColor || 0xB03A2E, 0, 1.0, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.58, 0.85, 0.40), dressColor || 0xB03A2E, 0, 0.38, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.59, 0.42, 0.42), 0x6A1B9A, 0, 1.12, 0));
+    for (let i = 0; i < 4; i++) g.add(makeMesh(new THREE.SphereGeometry(0.035, 3, 3), 0xF1C40F, (i-1.5)*0.12, 1.12, 0.22, false));
+    g.add(makeMesh(new THREE.BoxGeometry(0.14, 1.1, 0.44), jacketColor || 0x148F77, -0.30, 0.72, -0.02));
+    g.add(makeMesh(new THREE.BoxGeometry(0.14, 1.1, 0.44), jacketColor || 0x148F77,  0.30, 0.72, -0.02));
+    g.add(makeMesh(new THREE.BoxGeometry(0.62, 0.16, 0.42), sashColor || 0xD68910, 0, 0.78, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.15, 0.56, 0.17), dressColor || 0xB03A2E, -0.39, 1.0, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.15, 0.56, 0.17), dressColor || 0xB03A2E,  0.39, 1.0, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), 0xC9986B, 0, 1.6, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.48, 0.14, 0.48), scarfColor || 0xF06292, 0, 1.84, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.52, 0.07, 0.52), 0xF1C40F, 0, 1.77, 0));
+  } else {
+    const suitC = jacketColor || 0x1a5276;
+    g.add(makeMesh(new THREE.BoxGeometry(0.55, 0.78, 0.36), suitC, 0, 1.02, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.24, 0.62, 0.34), suitC, -0.15, 0.31, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.24, 0.62, 0.34), suitC,  0.15, 0.31, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.61, 0.2, 0.41), sashColor || 0xC0392B, 0, 0.76, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.16, 0.58, 0.18), suitC, -0.38, 1.0, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.16, 0.58, 0.18), suitC,  0.38, 1.0, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.42, 0.42, 0.42), 0xC9986B, 0, 1.6, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.48, 0.19, 0.48), scarfColor || 0xEAEDED, 0, 1.78, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.52, 0.08, 0.52), 0x2C3E50, 0, 1.70, 0));
+    if (role === 'elder') {
+      g.add(makeMesh(new THREE.BoxGeometry(0.32, 0.22, 0.12), 0xE5E8E8, 0, 1.43, 0.21, false));
+      g.add(makeMesh(new THREE.CylinderGeometry(0.03, 0.03, 1.1, 4), 0x5D3A1A, 0.48, 0.55, 0.18));
+    }
+  }
+  g.scale.setScalar(scale); return g;
+}
+
+function buildFarmer() {
+  if (farmerGroup) worldGroup.remove(farmerGroup);
+  const t = OUTFIT_THEMES.find(o => o.id === state.outfitTheme) || OUTFIT_THEMES[0];
+  farmerGroup = createKurdishPerson({
+    gender: state.charGender, role: 'adult',
+    jacketColor: state.charGender === 'female' ? t.coat : t.primary,
+    dressColor: t.dress, sashColor: t.sash, scarfColor: t.scarf,
+  });
+  const hoe = makeMesh(new THREE.CylinderGeometry(0.03, 0.03, 1.4, 4), 0x6e421f, 0.5, 1, 0.1);
+  hoe.rotation.z = 0.3; farmerGroup.add(hoe);
+  farmerGroup.position.set(0, 0, 6.8); worldGroup.add(farmerGroup);
+}
+
+function buildHelper() {
+  if (helperGroup) worldGroup.remove(helperGroup);
+  helperGroup = createKurdishPerson({
+    gender: state.charGender === 'male' ? 'female' : 'male', role: 'adult',
+    jacketColor:0x117864, dressColor:0x2471A3, sashColor:0xD4AC0D, scarfColor:0xEAEDED, scale:0.94
+  });
+  helperGroup.position.set(5.5, 0, 5.5); worldGroup.add(helperGroup);
+}
+
+let helperTimer = 0;
+function updateHelper(dt) {
+  if (!state.helperHired || !state.helperActive || !helperGroup) return;
+  helperTimer += dt;
+  helperGroup.position.y = Math.abs(Math.sin(helperTimer * 4)) * 0.05;
+  if (helperTimer < 5.5) return;
+  helperTimer = 0;
+
+  const dryPlot = state.weather !== 'rain' && state.plots.find(p => p.state === 'planted');
+  if (dryPlot) {
+    helperGroup.position.x = dryPlot.x; helperGroup.position.z = dryPlot.z + 1.4;
+    dryPlot.state = 'watered'; dryPlot.growthTimer = state.scores.soil > 60 ? 3.5 : 6;
+    updatePlotVisual(dryPlot); scoreChange('water', state.inventory.drip_system ? +3 : +1);
+    playActionEffect(dryPlot.x, dryPlot.z, 0x4FC3F7);
+    showNotification('🤝 هاوکارەکەت پارچەیەکی ئاو دا!'); saveGame(); return;
+  }
+  const hungry = state.animals.find(a => !a.fed);
+  if (hungry) {
+    helperGroup.position.x = hungry.x - 1.2; helperGroup.position.z = hungry.z + 1.0;
+    hungry.fed = true; hungry.timer = 0; updateAnimalBadge(hungry);
+    playActionEffect(hungry.x, hungry.z, 0x66BB6A); missionProgress('feed3');
+    showNotification(`🤝 هاوکارەکەت خواردنی بە ${hungry.nameKu} دا!`); saveGame();
+  }
+}
+function toggleHelper() { if (!state.helperHired) return; state.helperActive = !state.helperActive; updateHUD(); saveGame(); }
+
+function buildVillagers() {
+  [
+    { x:13.8, z:-2.8, tipKey:'elder', cfg:{ gender:'male', role:'elder', jacketColor:0x5D5D5A, sashColor:0xB7950B, scarfColor:0xEAECEE, scale:0.98 } },
+    { x:18.5, z:6.2,  tipKey:'woman', cfg:{ gender:'female', role:'adult', dressColor:0x7D3C98, jacketColor:0x2471A3, sashColor:0xD4AC0D, scarfColor:0xF4D03F, scale:0.96 } },
+    { x:11.8, z:-5.2, tipKey:'child', cfg:{ gender:'male', role:'child', jacketColor:0x229954, sashColor:0xD35400, scarfColor:0xF39C12, scale:0.68 } },
+  ].forEach((n, idx) => {
+    const mesh = createKurdishPerson(n.cfg); mesh.position.set(n.x, 0, n.z); mesh.rotation.y = -0.6;
+    mesh.traverse(obj => { obj.userData.villagerTip = n.tipKey; });
+    worldGroup.add(mesh); villagerMeshes.push({ mesh, idx });
+  });
+}
+
+// ─── ANIMALS ──────────────────────────────────────────────────
+const ANIMAL_TEMPLATES = {
+  sheep:   { type:'sheep',   nameKu:'مەڕ',    emoji:'🐑', product:'wool',  interval:16 },
+  goat:    { type:'goat',    nameKu:'بزن',    emoji:'🐐', product:'milk',  interval:15 },
+  cow:     { type:'cow',     nameKu:'مانگا',  emoji:'🐄', product:'milk',  interval:18 },
+  chicken: { type:'chicken', nameKu:'مریشک',  emoji:'🐓', product:'egg',   interval:12 },
+  bee:     { type:'bee',     nameKu:'هەنگ',   emoji:'🐝', product:'honey', interval:20 },
+  fish:    { type:'fish',    nameKu:'ماسی',   emoji:'🐟', product:'fish',  interval:18 },
+};
+
+function makeAnimalMesh(type, idx, fed=false) {
+  const g = new THREE.Group();
+  if (type === 'sheep') {
+    g.add(makeMesh(new THREE.BoxGeometry(1.1, 0.6, 0.7), 0xE5E7E9, 0, 0.55, 0));
+    g.add(makeMesh(new THREE.SphereGeometry(0.52, 5, 4), 0xECEEEF, 0, 0.72, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.42, 0.4, 0.42), 0x2C3E50, 0.65, 0.78, 0));
+    [-.32,.32].forEach(x => [-.18,.18].forEach(z => g.add(makeMesh(new THREE.BoxGeometry(0.14, 0.35, 0.14), 0x2C3E50, x, 0.18, z))));
+  } else if (type === 'goat') {
+    g.add(makeMesh(new THREE.BoxGeometry(1.05, 0.52, 0.56), 0x8D6239, 0, 0.52, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.38, 0.38, 0.38), 0x79522B, 0.62, 0.82, 0));
+    g.add(makeMesh(new THREE.ConeGeometry(0.06, 0.25, 4), 0x3D3D3D, 0.65, 1.1, -0.1));
+    g.add(makeMesh(new THREE.ConeGeometry(0.06, 0.25, 4), 0x3D3D3D, 0.65, 1.1,  0.1));
+    [-.32,.32].forEach(x => [-.16,.16].forEach(z => g.add(makeMesh(new THREE.BoxGeometry(0.13, 0.35, 0.13), 0x62401E, x, 0.18, z))));
+  } else if (type === 'cow') {
+    g.add(makeMesh(new THREE.BoxGeometry(1.55, 0.75, 0.8), 0xEAECEE, 0, 0.7, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.55, 0.45, 0.82), 0x212426, -0.2, 0.75, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.5, 0.48, 0.5), 0xE5E7E9, 0.88, 0.92, 0));
+    g.add(makeMesh(new THREE.ConeGeometry(0.07, 0.25, 4), 0xC6C29E, 0.9, 1.24, -0.18));
+    g.add(makeMesh(new THREE.ConeGeometry(0.07, 0.25, 4), 0xC6C29E, 0.9, 1.24,  0.18));
+    [-.48,.48].forEach(x => [-.24,.24].forEach(z => g.add(makeMesh(new THREE.BoxGeometry(0.18, 0.45, 0.18), 0x2C3E50, x, 0.22, z))));
+  } else if (type === 'chicken') {
+    g.add(makeMesh(new THREE.BoxGeometry(0.45, 0.35, 0.35), 0xECEEEF, 0, 0.32, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), 0xECEEEF, 0.24, 0.54, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.08, 0.12, 0.1), 0xC0392B, 0.24, 0.68, 0));
+    g.add(makeMesh(new THREE.ConeGeometry(0.05, 0.12, 4), 0xD68910, 0.38, 0.52, 0));
+    [-.08,.08].forEach(z => g.add(makeMesh(new THREE.BoxGeometry(0.06, 0.2, 0.06), 0xD68910, 0, 0.1, z)));
+  } else if (type === 'bee') {
+    g.add(makeMesh(new THREE.BoxGeometry(0.44, 0.26, 0.26), 0xF1C40F, 0, 1.05, 0));
+    g.add(makeMesh(new THREE.BoxGeometry(0.16, 0.27, 0.27), 0x212426, 0, 1.05, 0));
+    const wing = new THREE.Mesh(new THREE.PlaneGeometry(0.45, 0.22), new THREE.MeshBasicMaterial({ color:0xCCEEFF, transparent:true, opacity:0.7, side:THREE.DoubleSide }));
+    wing.position.set(0, 1.22, 0); wing.rotation.x = -Math.PI/2; g.add(wing);
+  } else {
+    g.add(makeMesh(new THREE.BoxGeometry(0.6, 0.22, 0.24), 0x2980B9, 0, 0.2, 0));
+    g.add(makeMesh(new THREE.ConeGeometry(0.16, 0.25, 4), 0x2471A3, -0.38, 0.2, 0));
+  }
+  const badge = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), new THREE.MeshBasicMaterial({ color: fed ? 0x2ECC71 : 0xFF9800 }));
+  badge.position.set(0, 1.55, 0); badge.userData.isBadge = true; g.add(badge);
+  g.traverse(obj => { obj.userData.animalIndex = idx; });
+  return g;
+}
+
+function buildCityAnimals(city) {
+  animalMeshes = [];
+  const slots = [[8.5,8.2],[11.2,9.2],[7.6,10.8],[11.5,6.2],[13.5,7.6],[-6.0,15.5]];
+  if (state._pendingAnimals && state._pendingAnimals.length > 0) {
+    state.animals = state._pendingAnimals; state._pendingAnimals = null;
+  } else {
+    state.animals = [];
+    (city.animals || ['sheep','goat','cow','chicken','bee']).forEach((t, i) => {
+      const tpl = ANIMAL_TEMPLATES[t] || ANIMAL_TEMPLATES.sheep;
+      const pos = t === 'fish' ? [-6.0, 15.5] : (t === 'bee' ? [13.5, 7.6] : slots[i % slots.length]);
+      state.animals.push({ type:tpl.type, nameKu:tpl.nameKu, emoji:tpl.emoji, product:tpl.product, interval:tpl.interval, x:pos[0], z:pos[1], fed:false, timer:0 });
+    });
+  }
+  state.animals.forEach((a, i) => {
+    const mesh = makeAnimalMesh(a.type, i, a.fed); mesh.position.set(a.x, 0, a.z); worldGroup.add(mesh); animalMeshes.push(mesh);
+  });
+}
+
+function buildSkyDome(city) {
+  skyDomeMesh = new THREE.Mesh(new THREE.SphereGeometry(180, 12, 8), new THREE.MeshBasicMaterial({ color: city.skyColor || 0x6db3df, side:THREE.BackSide }));
+  worldGroup.add(skyDomeMesh);
+
+  starsGroup = new THREE.Group();
+  for (let i = 0; i < 65; i++) {
+    const theta = Math.random() * Math.PI * 2, phi = Math.random() * Math.PI * 0.44;
+    const s = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), new THREE.MeshBasicMaterial({ color:0xFFF9C4 }));
+    s.position.set(145 * Math.sin(phi) * Math.cos(theta), 145 * Math.cos(phi), 145 * Math.sin(phi) * Math.sin(theta));
+    starsGroup.add(s);
+  }
+  starsGroup.visible = false;
+  worldGroup.add(starsGroup);
+
+  const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(3.4, 10), new THREE.MeshBasicMaterial({ color:0xFFE57F }));
+  sunDisc.position.set(45, 85, -90); sunDisc.lookAt(0, 0, 0); worldGroup.add(sunDisc);
+  [[-45,55,-55],[15,62,-68],[52,52,-45],[-65,58,-30],[28,56,-80]].forEach(([x,y,z]) => {
+    const gc = new THREE.Group();
+    for (let i = 0; i < 3; i++) {
+      const c = new THREE.Mesh(new THREE.BoxGeometry(5+Math.random()*3, 2.2+Math.random(), 3.2+Math.random()*2), new THREE.MeshBasicMaterial({ color:0xF4F6F7, transparent:true, opacity:0.88 }));
+      c.position.set((Math.random()-0.5)*4.5, Math.random(), (Math.random()-0.5)*2.2); gc.add(c);
+    }
+    gc.position.set(x, y, z); worldGroup.add(gc);
+  });
+}
+
+function buildPlantMesh(stage, cropId, x, z, hasPests=false) {
+  const g = new THREE.Group(), crop = CROPS[cropId] || CROPS.pomegranate;
+  if (stage === 1) {
+    g.add(makeMesh(new THREE.ConeGeometry(0.14, 0.35, 4), 0x66BB6A, 0, 0.25, 0));
+  } else if (stage === 2) {
+    if (crop.style === 'grain') for (let i = -1; i <= 1; i++) g.add(makeMesh(new THREE.CylinderGeometry(0.03, 0.04, 0.65, 4), 0x58B86C, i*0.25, 0.4, (i%2)*0.2));
+    else { g.add(makeMesh(new THREE.CylinderGeometry(0.06, 0.09, 0.6, 4), 0x58381d, 0, 0.45, 0)); g.add(makeMesh(new THREE.SphereGeometry(0.32, 4, 3), 0x268C45, 0, 0.9, 0)); }
+  } else if (stage >= 3) {
+    if (crop.style === 'grain') {
+      for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) {
+        g.add(makeMesh(new THREE.CylinderGeometry(0.04, 0.05, 1.0, 4), crop.color, i*0.35, 0.55, j*0.45));
+        g.add(makeMesh(new THREE.ConeGeometry(0.08, 0.28, 4), 0xE5C158, i*0.35, 1.1, j*0.45));
+      }
+    } else if (crop.style === 'melon') {
+      g.add(makeMesh(new THREE.SphereGeometry(0.38, 6, 5), crop.color, -0.35, 0.38, 0.2));
+      g.add(makeMesh(new THREE.SphereGeometry(0.34, 6, 5), crop.color,  0.38, 0.34, -0.25));
+      g.add(makeMesh(new THREE.BoxGeometry(1.1, 0.07, 0.12), 0x248f50, 0, 0.15, 0));
+    } else if (crop.style === 'vine') {
+      g.add(makeMesh(new THREE.BoxGeometry(1.3, 0.1, 0.1), 0x58381d, 0, 1.15, 0));
+      g.add(makeMesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 4), 0x58381d, -0.55, 0.6, 0));
+      g.add(makeMesh(new THREE.CylinderGeometry(0.06, 0.06, 1.1, 4), 0x58381d,  0.55, 0.6, 0));
+      g.add(makeMesh(new THREE.SphereGeometry(0.45, 4, 3), 0x268045, 0, 1.2, 0));
+      [-0.3, 0, 0.3].forEach(ox => g.add(makeMesh(new THREE.SphereGeometry(0.13, 4, 3), crop.color, ox, 0.88, 0.22)));
+    } else if (crop.style === 'veg') {
+      [-0.35, 0.35].forEach(ox => [-0.3, 0.3].forEach(oz => g.add(makeMesh(new THREE.DodecahedronGeometry(0.28, 0), crop.color, ox, 0.35, oz))));
+    } else {
+      g.add(makeMesh(new THREE.CylinderGeometry(0.1, 0.14, 1.0, 5), 0x58381d, 0, 0.5, 0));
+      g.add(makeMesh(new THREE.SphereGeometry(0.5, 4, 3), 0x268045, -0.22, 1.35, 0));
+      g.add(makeMesh(new THREE.SphereGeometry(0.52, 4, 3), 0x1E7038,  0.22, 1.45, 0));
+      for (let i = 0; i < 3; i++) g.add(makeMesh(new THREE.SphereGeometry(0.14, 4, 3), crop.color, (Math.random()-0.5)*0.8, 1.0 + Math.random()*0.6, (Math.random()-0.5)*0.8));
+    }
+  }
+  if (hasPests) {
+    for (let i = 0; i < 3; i++) {
+      const bug = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), new THREE.MeshBasicMaterial({ color:0x8E44AD }));
+      bug.position.set((i-1)*0.45, 1.1 + (i%2)*0.25, (i%2?0.3:-0.3)); g.add(bug);
+    }
+  }
+  g.position.set(x, 0.34, z); return g;
+}
+
+// ─── SMOOTH REALISTIC CONTINUOUS DAY / NIGHT CYCLE ────────────
+// 300 seconds = 5 full real-time minutes per game day!
+const DAY_DURATION = 300;
+
+function applyDayNightVisuals() {
+  const p = state.dayProgress;
+  const tc = document.getElementById('time-chip');
+  let phaseId = 'morning', label = '🌅 <span class="time-text">بەیانی</span>';
+  if (p >= 0.25 && p < 0.65) { phaseId = 'noon';   label = '☀️ <span class="time-text">نیوەڕۆ</span>'; }
+  else if (p >= 0.65 && p < 0.82) { phaseId = 'sunset'; label = '🌇 <span class="time-text">ئێوارە</span>'; }
+  else if (p >= 0.82) { phaseId = 'night';  label = '🌙 <span class="time-text">شەو</span>'; }
+
+  if (tc && tc.dataset.phase !== phaseId) {
+    tc.innerHTML = label; tc.dataset.phase = phaseId;
+  }
+
+  const city = getCity();
+  const seasonSkies = [city.skyColor || 0x6db3df, 0x5caae0, 0xc2954e, 0x9eb2c9];
+  const daySky = seasonSkies[state.season];
+  const dawnSky = 0xd99b72, sunsetSky = 0xc96d45, nightSky = 0x10182e;
+  const dawnSun = 0xffbd80, noonSun = 0xfff1d0, sunsetSun = 0xff7b3b, nightSun = 0x5a7bc0;
+
+  // Smooth continuous interpolation across 4 keyframes
+  let sunI = 1.0, hemiI = 0.56, nightGlow = 0;
+  if (p < 0.25) {
+    const t = p / 0.25; // Morning rise
+    _cSky.setHex(dawnSky).lerp(_cFog.setHex(daySky), t);
+    _cSun.setHex(dawnSun).lerp(_cHemiSky.setHex(noonSun), t);
+    sunI = 0.72 + t * 0.35; hemiI = 0.44 + t * 0.14;
+  } else if (p < 0.65) {
+    // Calm daytime plateau
+    _cSky.setHex(daySky); _cSun.setHex(noonSun);
+    sunI = state.season === 3 ? 0.9 : 1.05; hemiI = 0.58;
+  } else if (p < 0.82) {
+    const t = (p - 0.65) / 0.17; // Golden hour -> deep twilight
+    if (t < 0.55) {
+      const k = t / 0.55;
+      _cSky.setHex(daySky).lerp(_cFog.setHex(sunsetSky), k);
+      _cSun.setHex(noonSun).lerp(_cHemiSky.setHex(sunsetSun), k);
+      sunI = 1.05 - k * 0.35; hemiI = 0.58 - k * 0.16;
+    } else {
+      const k = (t - 0.55) / 0.45;
+      _cSky.setHex(sunsetSky).lerp(_cFog.setHex(nightSky), k);
+      _cSun.setHex(sunsetSun).lerp(_cHemiSky.setHex(nightSun), k);
+      sunI = 0.7 - k * 0.42; hemiI = 0.42 - k * 0.18; nightGlow = k;
+    }
+  } else {
+    const t = (p - 0.82) / 0.18; // Deep night -> pre-dawn
+    if (t > 0.78) {
+      const k = (t - 0.78) / 0.22;
+      _cSky.setHex(nightSky).lerp(_cFog.setHex(dawnSky), k);
+      _cSun.setHex(nightSun).lerp(_cHemiSky.setHex(dawnSun), k);
+      sunI = 0.28 + k * 0.44; hemiI = 0.24 + k * 0.2; nightGlow = 1 - k;
+    } else {
+      _cSky.setHex(nightSky); _cSun.setHex(nightSun);
+      sunI = 0.28; hemiI = 0.24; nightGlow = 1;
+    }
+  }
+
+  if (scene) {
+    if (!scene.background) scene.background = new THREE.Color();
+    scene.background.copy(_cSky);
+    if (scene.fog) scene.fog.color.copy(_cSky);
+  }
+  if (skyDomeMesh) skyDomeMesh.material.color.copy(_cSky);
+  if (sunLight) {
+    sunLight.color.copy(_cSun); sunLight.intensity = sunI;
+    // Slow realistic sun arc across the sky
+    const sunAngle = (p - 0.1) * Math.PI * 1.1;
+    sunLight.position.set(Math.cos(sunAngle) * 32, Math.max(10, Math.sin(sunAngle) * 36), 18);
+  }
+  if (hemiLight) {
+    hemiLight.color.copy(_cSky);
+    hemiLight.intensity = hemiI;
+  }
+  if (nightPointLight) {
+    nightPointLight.intensity = (nightGlow > 0.25 || getActiveFestival(state.day)) ? Math.max(nightGlow * 1.5, getActiveFestival(state.day) ? 1.1 : 0) : 0;
+  }
+  if (starsGroup) starsGroup.visible = nightGlow > 0.4;
+
+  const isLit = nightGlow > 0.4;
+  glowWindows.forEach(w => w.material.color.setHex(isLit ? 0xFFD966 : 0x6ea8c9));
+  glowLanterns.forEach(l => l.material.color.setHex(isLit ? 0xFFEE77 : 0xFFCC44));
+}
+
+function cycleTimePhase() {
+  if (state.dayProgress < 0.25) state.dayProgress = 0.38;
+  else if (state.dayProgress < 0.65) state.dayProgress = 0.72;
+  else if (state.dayProgress < 0.82) state.dayProgress = 0.88;
+  else { state.dayProgress = 0.14; advanceDay(); return; }
+  applyDayNightVisuals(); saveGame();
+}
+
+// ─── CAMERA CONTROLS ──────────────────────────────────────────
+function rotateCam(dir) { state.camAngle += dir * (Math.PI / 4); showNotification('🎥 گۆشەی کامێرا گۆڕا'); }
+function zoomCam(delta) {
+  state.camZoom = Math.max(0.65, Math.min(1.6, Number((state.camZoom + delta).toFixed(2))));
+  camera.zoom = state.camZoom; camera.updateProjectionMatrix();
+}
+function onCanvasWheel(e) { e.preventDefault(); zoomCam(e.deltaY < 0 ? 0.1 : -0.1); }
+
+// ─── GAMEPLAY ACTIONS ─────────────────────────────────────────
+const ACTION_NAMES = {
+  plow:'کێڵان', plant:'چاندن', water:'ئاودان', drip:'دریپ',
+  compost:'کۆمپۆست', organic:'چارەسەری سروشتی', harvest:'دروێنە',
+  feed:'خواردن', tree:'دار چاندن', chemical:'کیمیایی', burn:'سووتاندن'
+};
+
+function setAction(action) {
+  state.currentAction = action;
+  document.querySelectorAll('.action-btn').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('btn-' + action);
+  if (btn) btn.classList.add('active');
+  showTip(TIPS[action] || '', action === 'chemical' || action === 'burn');
+  showNotification(`⚡ ${ACTION_NAMES[action] || action} هەڵبژێردرا`);
+}
+
+function rotateSelectedCrop() {
+  const city = getCity(), idx = city.crops.indexOf(state.selectedCrop);
+  state.selectedCrop = city.crops[(idx + 1) % city.crops.length];
+  updateCropSelectorUI();
+  const c = CROPS[state.selectedCrop];
+  showNotification(`🔄 بەرهەمی چاندن گۆڕا بۆ ${c.emoji} ${c.nameKu}`); saveGame();
+}
+function updateCropSelectorUI() {
+  const c = CROPS[state.selectedCrop] || CROPS.pomegranate;
+  document.getElementById('crop-sel-label').textContent = `${c.emoji} ${c.nameKu}`;
+}
+function getTargetPlots(centerPlot) {
+  if (state.plowTier <= 1) return [centerPlot];
+  const sameRow = state.plots.filter(p => p.row === centerPlot.row);
+  if (state.plowTier === 2) {
+    const next = sameRow.find(p => p.col === centerPlot.col + 1) || sameRow.find(p => p.col === centerPlot.col - 1);
+    return next ? [centerPlot, next] : [centerPlot];
+  }
+  return sameRow;
+}
+
+function doCurrentAction() {
+  if (!state.currentAction) { showNotification('کارێک هەڵبژێرە!'); return; }
+  if (state.currentAction === 'feed') { doFeedNearest(); return; }
+  if (state.currentAction === 'tree') { doPlantTree(farmerGroup.position.x, farmerGroup.position.z - 1.5); return; }
+  const plot = findNearestPlot();
+  if (!plot) { showNotification('بچۆ نزیک کێڵگەکە!'); return; }
+
+  const targets = ['plow','water','harvest'].includes(state.currentAction) ? getTargetPlots(plot) : [plot];
+  targets.forEach(p => {
+    switch (state.currentAction) {
+      case 'plow':     doAction_Plow(p);     break;
+      case 'plant':    doAction_Plant(p);    break;
+      case 'water':    doAction_Water(p);    break;
+      case 'compost':  doAction_Compost(p);  break;
+      case 'organic':  doAction_Organic(p);  break;
+      case 'harvest':  doAction_Harvest(p);  break;
+      case 'drip':     doAction_Drip(p);     break;
+      case 'chemical': doAction_Chemical(p); break;
+      case 'burn':     doAction_Burn(p);     break;
+    }
+  });
+  updateHUD(); saveGame();
+}
+
+function findNearestPlot() {
+  let near = null, md = Infinity;
+  state.plots.forEach(p => {
+    const d = Math.hypot(farmerGroup.position.x - p.x, farmerGroup.position.z - p.z);
+    if (d < 3.8 && d < md) { md = d; near = p; }
+  });
+  return near;
+}
+
+function doAction_Plow(p) {
+  if (p.state !== 'empty') { if (state.plowTier === 1) showNotification('ئەم پارچەیە پێشتر کێڵراوە'); return; }
+  p.state = 'plowed'; updatePlotVisual(p); scoreChange('soil', +2);
+  showTip(TIPS.plow); showNotification('✅ کێڵان بە سەرکەوتوویی!');
+  playActionEffect(p.x, p.z, 0x8B4513); missionProgress('plow3');
+}
+function doAction_Plant(p) {
+  if (p.state !== 'plowed') { showNotification('سەرەتا زەوییەکە بکێڵە!'); return; }
+  const cropId = state.selectedCrop;
+  if ((state.inventory.seeds[cropId] || 0) <= 0) { showNotification(`تۆی ${CROPS[cropId].nameKu}ت نییە! لە بازاڕ بیکڕە`); return; }
+  state.inventory.seeds[cropId]--;
+  p.state = 'planted'; p.cropType = cropId; p.growthStage = 1; p.hasPests = false;
+  if (p.lastCrop && p.lastCrop !== cropId) {
+    p.sameCropStreak = 0; scoreChange('soil', +8); scoreChange('env', +5);
+    showTip(TIPS.rotation); showNotification('🔄 نۆبەگێڕیی بەرهەم! +٨ تەندروستی زەوی');
+  } else if (p.lastCrop === cropId) {
+    p.sameCropStreak++;
+    if (p.sameCropStreak >= 2 && !p.hasCompost) { scoreChange('soil', -4); showTip(TIPS.sameCrop, true); }
+    else showTip(TIPS.plant);
+    showNotification(`🌱 ${CROPS[cropId].nameKu} چێنرا!`);
+  } else { showTip(TIPS.plant); showNotification(`🌱 ${CROPS[cropId].nameKu} چێنرا!`); }
+  updatePlotVisual(p); updateInventoryDisplay(); playActionEffect(p.x, p.z, 0x90EE90); missionProgress('plant3');
+}
+function doAction_Water(p) {
+  if (p.state === 'empty' || p.state === 'plowed') { if (state.plowTier === 1) showNotification('سەرەتا تۆ بچێنە!'); return; }
+  if (state.weather === 'rain') { showTip(TIPS.rain); showNotification('🌧️ باران دەبارێت — ئاودان پێویست نییە!'); scoreChange('water', +3); return; }
+  if (p.state === 'watered' || p.state === 'growing') {
+    scoreChange('water', -6); showTip(TIPS.overwater, true); showNotification('⚠️ ئاوی زیاد! بە فیڕۆ مەدە');
+    playTone(180, 0.25, 'sawtooth', 0.06); return;
+  }
+  if (p.state === 'ready') { if (state.plowTier === 1) showNotification('بەرهەمەکە پێگەیشتووە — دروێنەی بکە!'); return; }
+  p.state = 'watered'; p.growthTimer = state.scores.soil > 60 ? 5.5 : 8.5;
+  if (state.inventory.drip_system || p.hasDrip) { scoreChange('water', +7); showTip(TIPS.drip); showNotification('🚿 ئاوی دریپ — ئاو پاشەکەوت کرا!'); }
+  else { scoreChange('water', +2); showTip(TIPS.water); showNotification('💧 ئاودان بە سەرکەوتوویی!'); }
+  updatePlotVisual(p); playActionEffect(p.x, p.z, 0x4FC3F7);
+}
+function doAction_Drip(p) {
+  if (!state.inventory.drip_system) { showNotification('سیستەمی دریپ لە بازاڕ بکڕە!'); return; }
+  if (p.hasDrip) { showNotification('سیستەمی دریپ پێشتر دانراوە'); return; }
+  p.hasDrip = true; scoreChange('water', +6); scoreChange('env', +4);
+  updatePlotVisual(p); showTip(TIPS.drip); showNotification('🚿 سیستەمی دریپ لەم پارچەیە دانرا!');
+  playActionEffect(p.x, p.z, 0x29B6F6);
+}
+function doAction_Compost(p) {
+  if (state.inventory.compost <= 0) { showNotification('کۆمپۆستت نییە! لە بازاڕ بیکڕە'); return; }
+  if (p.hasCompost) { showNotification('کۆمپۆستی پێویستی تێدایە'); return; }
+  state.inventory.compost--; p.hasCompost = true;
+  scoreChange('soil', +10); scoreChange('env', +6);
+  showTip(TIPS.compost); showNotification('🌿 کۆمپۆست زیادکرا! زەوی بەهێزتر بوو');
+  updateInventoryDisplay(); playActionEffect(p.x, p.z, 0x66BB6A);
+}
+function doAction_Organic(p) {
+  if (p.state === 'empty' || p.state === 'plowed') { showNotification('سەرەتا ڕووەکێک بچێنە!'); return; }
+  if (!p.hasPests) {
+    scoreChange('env', +2); showTip(TIPS.organic);
+    showNotification('🐞 مێرووی سوودبەخش کێڵگەکە دەپارێزێت (+٢ ژینگە)');
+    playActionEffect(p.x, p.z, 0xE74C3C); return;
+  }
+  p.hasPests = false; state.stats.pestsCured++; updatePlotVisual(p);
+  scoreChange('env', +6); scoreChange('soil', +3); showTip(TIPS.organic);
+  showNotification('🐞 نەخۆشیی ڕووەک بە شێوەی سروشتی چارەسەر کرا!');
+  playActionEffect(p.x, p.z, 0x2ECC71);
+}
+function doAction_Harvest(p) {
+  if (p.state !== 'ready') { if (state.plowTier === 1) showNotification('بەرهەمەکە هێشتا پێنەگەیشتووە'); return; }
+  const cropId = p.cropType || state.selectedCrop, crop = CROPS[cropId] || CROPS.pomegranate;
+  let amount = p.hasCompost && !p.usedChemical ? 3 : 2;
+  if (p.hasPests) amount = Math.max(1, amount - 1);
+  state.inventory.crops[cropId] = (state.inventory.crops[cropId] || 0) + amount;
+  state.stats.harvested += amount;
+  p.lastCrop = cropId; p.state = 'empty'; p.growthStage = 0; p.hasCompost = false; p.usedChemical = false; p.hasPests = false;
+  updatePlotVisual(p); showTip(TIPS.harvest); showNotification(`${crop.emoji} ${amount} ${crop.nameKu} دروێنە کرا!`);
+  updateInventoryDisplay(); playActionEffect(p.x, p.z, 0xCC2200);
+  scoreChange('soil', +3); scoreChange('env', +2); missionProgress('harvest2'); starBurst();
+}
+function doAction_Chemical(p) {
+  if (p.state === 'empty' || p.state === 'plowed') { showNotification('سەرەتا ڕووەکێک بچێنە'); return; }
+  p.usedChemical = true; p.hasPests = false; p.growthStage = 3; p.state = 'ready'; updatePlotVisual(p);
+  scoreChange('soil', -12); scoreChange('env', -15);
+  showTip(TIPS.chemical, true); showNotification('🧪 زیانی کیمیایی! -١٢ زەوی، -١٥ ژینگە');
+  playActionEffect(p.x, p.z, 0x9B59B6); playTone(150, 0.3, 'sawtooth', 0.08);
+}
+function doAction_Burn(p) {
+  if (p.state === 'empty') { showNotification('زەوییەکە بەتاڵە'); return; }
+  p.state = 'empty'; p.growthStage = 0; p.hasCompost = false; p.hasDrip = false; p.hasPests = false; updatePlotVisual(p);
+  scoreChange('soil', -15); scoreChange('env', -18);
+  showTip(TIPS.burn, true); showNotification('🔥 سووتاندن زیانی زۆری گەیاند! -١٥ زەوی، -١٨ ژینگە');
+  playActionEffect(p.x, p.z, 0xE67E22); playTone(120, 0.35, 'sawtooth', 0.09);
+}
+function doPlantTree(x, z) {
+  if (state.inventory.saplings <= 0) { showNotification('نەمامی دارت نییە! لە بازاڕ بیکڕە'); return; }
+  const margin = state.farmSize >= 4 ? 7.3 : 5.8;
+  let tx = Math.max(-16, Math.min(16, x)), tz = Math.max(-16, Math.min(16, z));
+  if (Math.abs(tx) < margin && Math.abs(tz) < margin) tx = tx >= 0 ? margin + 0.8 : -(margin + 0.8);
+  state.inventory.saplings--; state.stats.trees++;
+  const crop = CROPS[getCity().crops[0]];
+  worldGroup.add(createFruitTreeMesh(tx, tz, crop ? crop.color : 0xB71C1C));
+  state.plantedTrees.push({ x:tx, z:tz });
+  scoreChange('soil', +5); scoreChange('env', +12);
+  updateInventoryDisplay(); showTip(TIPS.tree); showNotification('🌳 دارێکی نوێ چێنرا! +١٢ ژینگە');
+  playActionEffect(tx, tz, 0x2ECC71); missionProgress('tree1'); saveGame();
+}
+function doFeedNearest() {
+  let near = null, md = Infinity;
+  state.animals.forEach(a => {
+    const d = Math.hypot(farmerGroup.position.x - a.x, farmerGroup.position.z - a.z);
+    if (d < 4.5 && d < md) { md = d; near = a; }
+  });
+  if (!near) { showNotification('بچۆ نزیک ئاژەڵێک (مەڕ، بزن، مانگا، مریشک، هەنگ)!'); return; }
+  feedAnimal(near);
+}
+function feedAnimal(a) {
+  if (a.fed) { showNotification(`${a.emoji} ${a.nameKu} تێرە (${Math.max(1, Math.round(a.interval - a.timer))} چرکە بۆ بەرهەم)`); return; }
+  a.fed = true; a.timer = 0; updateAnimalBadge(a);
+  showTip(TIPS.feed); showNotification(`${a.emoji} ${a.nameKu} خواردنی خوارد! بە زوویی بەرهەم دەدات`);
+  scoreChange('env', +3); playActionEffect(a.x, a.z, 0x66BB6A); missionProgress('feed3'); saveGame();
+}
+function updateAnimalBadge(a) {
+  const idx = state.animals.indexOf(a), mesh = animalMeshes[idx];
+  if (!mesh) return;
+  mesh.traverse(obj => { if (obj.userData.isBadge) obj.material.color.setHex(a.fed ? 0x2ECC71 : 0xFF9800); });
+}
+function updatePlotVisual(p) {
+  const idx = state.plots.indexOf(p); if (idx < 0 || !plotMeshes[idx]) return;
+  const pm = plotMeshes[idx];
+  const soilColors = { empty:0x5c3a1e, plowed:0x42240d, planted:0x381e0a, watered:0x221205, growing:0x221205, ready:0x1b0e04 };
+  pm.soil.material.color.setHex(soilColors[p.state] || 0x5c3a1e);
+
+  // Sculpted 3D soil furrows when plowed/planted
+  if (pm.furrows) { worldGroup.remove(pm.furrows); pm.furrows = null; }
+  if (p.state !== 'empty') {
+    const fg = new THREE.Group();
+    for (let i = -2; i <= 2; i++) {
+      fg.add(makeMesh(new THREE.BoxGeometry(2.35, 0.06, 0.14), 0x3b200b, p.x, 0.36, p.z + i * 0.45, false, 0.96));
+    }
+    worldGroup.add(fg); pm.furrows = fg;
+  }
+
+  if (pm.plant) { worldGroup.remove(pm.plant); pm.plant = null; }
+  if (p.growthStage > 0) { pm.plant = buildPlantMesh(p.growthStage, p.cropType || state.selectedCrop, p.x, p.z, p.hasPests); worldGroup.add(pm.plant); }
+  if (p.hasDrip && !pm.dripPipe) { pm.dripPipe = makeMesh(new THREE.BoxGeometry(2.45, 0.06, 0.08), 0x29B6F6, p.x, 0.38, p.z - 1.05, false, 0.4); worldGroup.add(pm.dripPipe); }
+  else if (!p.hasDrip && pm.dripPipe) { worldGroup.remove(pm.dripPipe); pm.dripPipe = null; }
+}
+
+// ─── GROWTH & SLOW REALISTIC DAY/NIGHT ───────────────────────
+function updateGrowth(dt) {
+  state.dayProgress += dt / DAY_DURATION;
+  if (state.dayProgress >= 1) { state.dayProgress = 0; advanceDay(); }
+  else applyDayNightVisuals();
+
+  let changed = false;
+  state.plots.forEach(p => {
+    if (p.state === 'watered' || p.state === 'growing') {
+      p.growthTimer -= dt * (p.hasPests ? 0.5 : 1);
+      if (p.growthTimer <= 0) {
+        p.growthStage = Math.min(p.growthStage + 1, 3);
+        if (p.growthStage === 2 && Math.random() < 0.22) { p.hasPests = true; showTip(TIPS.pestAlert, true); }
+        if (p.growthStage >= 3) p.state = 'ready';
+        else { p.state = 'growing'; p.growthTimer = 10; }
+        updatePlotVisual(p); changed = true;
+      }
+    }
+  });
+  state.animals.forEach(a => {
+    if (a.fed) {
+      a.timer += dt;
+      if (a.timer >= a.interval) {
+        a.timer = 0; a.fed = false; updateAnimalBadge(a);
+        state.inventory.animalProducts[a.product] = (state.inventory.animalProducts[a.product] || 0) + 1;
+        if (a.type === 'cow' || a.type === 'sheep') state.inventory.compost++;
+        updateInventoryDisplay();
+        const prod = ANIMAL_PRODUCTS[a.product];
+        showNotification(`${prod.emoji} ${prod.nameKu} بەرهەم هات!`);
+        playActionEffect(a.x, a.z, 0xFFD700); changed = true;
+      }
+    }
+  });
+  if (changed) saveGame();
+}
+
+function advanceDay() {
+  state.day++; state.dayProgress = 0.14;
+  document.getElementById('day-num').textContent = state.day;
+  if (state.day % 5 === 1 && state.day > 1) { state.season = (state.season + 1) % 4; applySeasonVisuals(true); }
+  refreshMarketMultipliers();
+  scoreChange('water', -2); scoreChange('soil', -1);
+  triggerWeatherChange(); applyDayNightVisuals();
+
+  if (festivalGroup) { worldGroup.remove(festivalGroup); festivalGroup = null; flameMeshes = []; }
+  buildFestivalDecor();
+  const fest = getActiveFestival(state.day);
+  if (fest) { showTip(TIPS.festival); showNotification(fest.nameKu); starBurst(100); starBurst(300); }
+  saveGame();
+}
+
+function applySeasonVisuals(announce=true) {
+  const seasons = ['🌸 بەهار', '☀️ هاوین', '🍂 پاییز', '❄️ زستان'];
+  document.getElementById('season-display').textContent = seasons[state.season];
+  mountainSnowMeshes.forEach(s => s.visible = (state.season === 3));
+  const pal = [[0x267335,0x318c42,0x22662e],[0x1f6b2e,0x287b38,0x1b5c27],[0xB75114,0xCE7020,0x9B7D12],[0x9BA9B0,0x82949E,0xB8C5CC]][state.season];
+  treeCanopies.forEach((c, i) => c.material.color.setHex(pal[i % pal.length]));
+  bushCanopies.forEach((b, i) => b.material.color.setHex(pal[i % pal.length]));
+  if (state.season === 3) triggerWeather('snow'); else if (state.weather === 'snow') clearWeather();
+  applyDayNightVisuals();
+  if (announce) showNotification(`🌿 وەرزی نوێ: ${seasons[state.season]}`);
+}
+
+function triggerWeatherChange() {
+  if (state.season === 3) { triggerWeather('snow'); return; }
+  if (Math.random() < 0.32 || state.day === 2) triggerWeather('rain');
+  else clearWeather();
+}
+
+function triggerWeather(type) {
+  clearWeather(); state.weather = type;
+  const overlay = document.getElementById('weather-overlay'), lbl = document.getElementById('weather-label');
+  if (type === 'rain') {
+    lbl.textContent = '🌧️ باران دەبارێت'; lbl.classList.add('visible');
+    for (let i = 0; i < 75; i++) {
+      const d = document.createElement('div'); d.className = 'raindrop';
+      d.style.cssText = `left:${Math.random()*100}%;top:${-Math.random()*100}%;height:${12+Math.random()*18}px;animation-duration:${0.45+Math.random()*0.35}s;animation-delay:${-Math.random()*2}s;`;
+      overlay.appendChild(d);
+    }
+    scoreChange('water', +6); showTip(TIPS.rain);
+    state.plots.forEach(p => { if (p.state === 'planted') { p.state = 'watered'; p.growthTimer = 4; updatePlotVisual(p); } });
+  } else if (type === 'snow') {
+    lbl.textContent = '❄️ بەفر دەبارێت'; lbl.classList.add('visible');
+    for (let i = 0; i < 45; i++) {
+      const d = document.createElement('div'); d.className = 'snowflake'; d.textContent = '❄';
+      d.style.cssText = `left:${Math.random()*100}%;top:${-Math.random()*100}%;font-size:${9+Math.random()*12}px;animation-duration:${1.8+Math.random()*2}s;animation-delay:${-Math.random()*3}s;`;
+      overlay.appendChild(d);
+    }
+    showTip(TIPS.winter);
+  }
+}
+
+function clearWeather() {
+  state.weather = 'clear';
+  document.getElementById('weather-overlay').innerHTML = '';
+  document.getElementById('weather-label').classList.remove('visible');
+}
+
+// ─── AUDIO & MUSIC ────────────────────────────────────────────
+let audioCtx = null, musicTimer = null, musicNoteIdx = 0;
+function ensureAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+function playTone(freq=440, duration=0.14, type='sine', vol=0.07) {
+  if (!state.soundOn && !state.musicOn) return;
+  try {
+    ensureAudio();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + duration);
+  } catch(e) {}
+}
+function playSFX(freq, dur, type, vol) { if (state.soundOn) playTone(freq, dur, type, vol); }
+function playChime()   { [523,659,784,1047].forEach((f,i) => setTimeout(() => playSFX(f,0.18,'sine',0.06), i*90)); }
+function playSwoosh()  { playSFX(290, 0.16, 'triangle', 0.05); }
+function playWater()   { [240,340,460].forEach((f,i) => setTimeout(() => playSFX(f,0.12,'sine',0.05), i*55)); }
+function playHarvest() { [523,659,784].forEach((f,i) => setTimeout(() => playSFX(f,0.15,'triangle',0.06), i*80)); }
+
+const KURDISH_MAQAM_LOOP = [293.66, 311.13, 392.00, 440.00, 466.16, 440.00, 392.00, 311.13, 293.66, 392.00, 440.00, 392.00, 311.13, 293.66, 261.63, 293.66];
+function toggleMusic() {
+  state.musicOn = !state.musicOn;
+  const btn = document.getElementById('music-btn');
+  btn.classList.toggle('active', state.musicOn); btn.textContent = state.musicOn ? '🎶' : '🎵';
+  if (state.musicOn) {
+    if (musicTimer) clearInterval(musicTimer);
+    musicTimer = setInterval(() => {
+      if (!state.musicOn) return;
+      playTone(KURDISH_MAQAM_LOOP[musicNoteIdx % KURDISH_MAQAM_LOOP.length], 0.34, 'triangle', 0.03);
+      musicNoteIdx++;
+    }, 390);
+    showNotification('🎶 مۆسیقای کوردی دەستی پێکرد');
+  } else if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+}
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  document.getElementById('sound-btn').textContent = state.soundOn ? '🔊' : '🔇';
+  if (state.soundOn) playChime();
+}
+
+// ─── SCORES & HUD ─────────────────────────────────────────────
+function scoreChange(type, delta) {
+  state.scores[type] = Math.max(0, Math.min(100, state.scores[type] + delta));
+  updateScoreBars(); checkEcoCertificate();
+}
+function checkEcoCertificate() {
+  if (!state.ecoCertEarned && state.scores.soil >= 85 && state.scores.water >= 85 && state.scores.env >= 85) {
+    state.ecoCertEarned = true;
+    document.getElementById('eco-badge').classList.add('earned');
+    showNotification('🏆 پیرۆزە! بڕوانامەی جووتیاری ژینگەپارێزت بەدەستهێنا!');
+    playChime(); starBurst(100); starBurst(300); saveGame();
+  } else if (state.ecoCertEarned) {
+    document.getElementById('eco-badge').classList.add('earned');
+  }
+}
+function updateScoreBars() {
+  document.getElementById('soil-bar').style.width  = state.scores.soil + '%';
+  document.getElementById('water-bar').style.width = state.scores.water + '%';
+  document.getElementById('env-bar').style.width   = state.scores.env + '%';
+}
+function updateHUD() {
+  document.getElementById('coins-val').textContent = state.coins;
+  document.getElementById('day-num').textContent = state.day;
+  document.getElementById('farm-size-tag').textContent = state.farmSize === 4 ? '٤×٤' : '٣×٣';
+  const tierNames = ['⛏️ گاسنی دەستی (ئاستی ١)', '⚒️ گاسنی ئاسن (ئاستی ٢)', '🚜 تراکتۆری کێڵگە (ئاستی ٣)'];
+  document.getElementById('tool-badge').textContent = tierNames[(state.plowTier || 1) - 1];
+  const hb = document.getElementById('helper-badge');
+  hb.classList.toggle('hired', !!state.helperHired);
+  hb.textContent = state.helperActive ? '🤝 هاوکار: چالاک ✓' : '🤝 هاوکار: وەستاوە';
+  updateScoreBars(); checkEcoCertificate();
+}
+function updateInventoryDisplay() {
+  const city = getCity(), rows = [];
+  city.crops.forEach(cid => { const c = CROPS[cid]; rows.push(`<div class="inv-row"><span>🌱 تۆی ${c.nameKu}</span><span>${state.inventory.seeds[cid] || 0}</span></div>`); });
+  city.crops.forEach(cid => { const c = CROPS[cid]; rows.push(`<div class="inv-row"><span>${c.emoji} ${c.nameKu}</span><span>${state.inventory.crops[cid] || 0}</span></div>`); });
+  const artTotal = Object.values(state.inventory.artisan || {}).reduce((a,b) => a+b, 0);
+  rows.push(`<div class="inv-row"><span>🫙 بەرهەمی کارگە</span><span>${artTotal}</span></div>`);
+  rows.push(`<div class="inv-row"><span>🌿 کۆمپۆست / 🌳 نەمام</span><span>${state.inventory.compost} / ${state.inventory.saplings}</span></div>`);
+  rows.push(`<div class="inv-row"><span>🥛 شیر / 🥚 هێلکە</span><span>${state.inventory.animalProducts.milk||0} / ${state.inventory.animalProducts.egg||0}</span></div>`);
+  rows.push(`<div class="inv-row"><span>🍯 هەنگوین / 🧶 خوری</span><span>${state.inventory.animalProducts.honey||0} / ${state.inventory.animalProducts.wool||0}</span></div>`);
+  document.getElementById('inv-rows').innerHTML = rows.join('');
+}
+
+let tipT = null;
+function showTip(msg, isWarn=false) {
+  if (!msg) return;
+  const b = document.getElementById('tip-box');
+  b.textContent = (isWarn ? '' : '💡 ') + msg;
+  b.classList.toggle('warn', isWarn); b.classList.add('visible');
+  if (tipT) clearTimeout(tipT);
+  tipT = setTimeout(() => b.classList.remove('visible'), 5500);
+}
+let notifT = null;
+function showNotification(msg) {
+  const n = document.getElementById('notification');
+  n.textContent = msg; n.classList.add('visible');
+  if (notifT) clearTimeout(notifT);
+  notifT = setTimeout(() => n.classList.remove('visible'), 2500);
+}
+
+// ─── MODALS: ALMANAC, STYLE, WORKSHOP, BAZAAR, ANIMALS, QUIZ ──
+function openAlmanacModal() {
+  const s = state.stats || {};
+  document.getElementById('almanac-stats').innerHTML = `
+    <div class="stat-card">🍎 دروێنەی گشتی<span class="stat-num">${s.harvested || 0}</span></div>
+    <div class="stat-card">🪙 کۆی داهات<span class="stat-num">${s.earned || 0}</span></div>
+    <div class="stat-card">🌳 داری چێنراو<span class="stat-num">${s.trees || 0}</span></div>
+    <div class="stat-card">🚚 داواکاری نێردراو<span class="stat-num">${s.orders || 0}</span></div>
+    <div class="stat-card">🐞 نەخۆشی چارەسەرکراو<span class="stat-num">${s.pestsCured || 0}</span></div>
+    <div class="stat-card">🏭 بەرهەمی کارگە<span class="stat-num">${s.crafted || 0}</span></div>`;
+  const seasonNames = ['🌸 بەهار', '☀️ هاوین', '🍂 پاییز', '❄️ زستان'];
+  document.getElementById('almanac-crops').innerHTML = Object.values(CROPS).map(c => `
+    <div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">${c.emoji} ${c.nameKu}</div><div class="bazaar-item-desc">باشترین وەرز: ${seasonNames[c.peakSeason]} · نرخی تۆ: ${c.seedPrice}🪙 · نرخی فرۆشتن: ${c.sellPrice}🪙</div></div></div>`).join('');
+  document.getElementById('almanac-modal').classList.add('open');
+}
+function closeAlmanacModal() { document.getElementById('almanac-modal').classList.remove('open'); }
+
+function openStyleModal() {
+  document.getElementById('outfit-grid').innerHTML = OUTFIT_THEMES.map(o => `
+    <div class="outfit-card ${state.outfitTheme === o.id ? 'selected' : ''}" onclick="setOutfitTheme('${o.id}')">
+      <span class="swatch" style="background:${o.hex}"></span>${o.nameKu}
+    </div>`).join('');
+  document.getElementById('decor-list').innerHTML = DECOR_ITEMS.map(d => `
+    <div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">${d.emoji} ${d.nameKu}</div><div class="bazaar-item-desc">+${d.envBonus} ژینگە · نرخ: ${d.price}🪙</div></div><button class="bazaar-btn buy-btn" onclick="buyDecor('${d.id}', ${d.price}, ${d.envBonus})">دانان</button></div>`).join('');
+  document.getElementById('style-modal').classList.add('open');
+}
+function closeStyleModal() { document.getElementById('style-modal').classList.remove('open'); }
+function setOutfitTheme(id) {
+  state.outfitTheme = id;
+  const pos = farmerGroup ? farmerGroup.position.clone() : new THREE.Vector3(0, 0, 6.8);
+  buildFarmer(); farmerGroup.position.copy(pos);
+  showNotification('👘 پۆشاکی کوردیت گۆڕدرا!'); playChime(); saveGame(); openStyleModal();
+}
+function buyDecor(id, cost, envBonus) {
+  if (state.coins < cost) { showNotification('پارەی پێویستت نییە!'); return; }
+  state.coins -= cost;
+  const spots = [[-7,7],[7,-7],[-8,2],[8,3],[-3,8],[3,8],[10,-3],[-10,-3],[5,11],[-5,11]];
+  const slot = spots[state.decorations.length % spots.length], jitter = Math.floor(state.decorations.length / spots.length) * 1.4;
+  const x = slot[0] + jitter, z = slot[1] - jitter;
+  state.decorations.push({ id, x, z }); worldGroup.add(createDecorMesh(id, x, z));
+  scoreChange('env', +envBonus); updateHUD(); showNotification('✨ ڕازاندنەوەی نوێ دانرا!'); playChime(); saveGame();
+}
+
+function canCraft(recipe) {
+  const r = recipe.req;
+  if (r.type === 'crop') return (state.inventory.crops[r.id] || 0) >= r.qty;
+  if (r.type === 'animal') return (state.inventory.animalProducts[r.id] || 0) >= r.qty;
+  if (r.type === 'combo') return (state.inventory.crops[r.cropId] || 0) >= 1 && (state.inventory.animalProducts[r.animId] || 0) >= 1;
+  if (r.type === 'cropAny') return r.ids.some(id => (state.inventory.crops[id] || 0) >= r.qty);
+  return false;
+}
+function getReqLabel(recipe) {
+  const r = recipe.req;
+  if (r.type === 'crop') return `${r.qty}× ${CROPS[r.id].emoji} ${CROPS[r.id].nameKu}`;
+  if (r.type === 'animal') return `${r.qty}× ${ANIMAL_PRODUCTS[r.id].emoji} ${ANIMAL_PRODUCTS[r.id].nameKu}`;
+  if (r.type === 'combo') return `١× ${CROPS[r.cropId].emoji} ${CROPS[r.cropId].nameKu} + ١× ${ANIMAL_PRODUCTS[r.animId].emoji} ${ANIMAL_PRODUCTS[r.animId].nameKu}`;
+  if (r.type === 'cropAny') return `${r.qty}× 🌾 گەنم یان جۆ`;
+  return '';
+}
+function openWorkshopModal() {
+  document.getElementById('workshop-list').innerHTML = ARTISAN_GOODS.map(ag => {
+    const ok = canCraft(ag), owned = state.inventory.artisan[ag.id] || 0, price = getPrice(ag.id, ag.sellPrice);
+    return `<div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">${ag.emoji} ${ag.nameKu} (هەتە: ${owned})</div><div class="bazaar-item-desc">پێویستە: ${getReqLabel(ag)} · نرخ لە بازاڕ: ${price}🪙</div></div><button class="bazaar-btn craft-btn" onclick="craftArtisan('${ag.id}')" ${ok ? '' : 'disabled'}>دروستکردن</button></div>`;
+  }).join('');
+  document.getElementById('workshop-modal').classList.add('open'); playChime();
+}
+function closeWorkshopModal() { document.getElementById('workshop-modal').classList.remove('open'); }
+function craftArtisan(id) {
+  const ag = ARTISAN_GOODS.find(x => x.id === id); if (!ag || !canCraft(ag)) return;
+  const r = ag.req;
+  if (r.type === 'crop') state.inventory.crops[r.id] -= r.qty;
+  else if (r.type === 'animal') state.inventory.animalProducts[r.id] -= r.qty;
+  else if (r.type === 'combo') { state.inventory.crops[r.cropId] -= 1; state.inventory.animalProducts[r.animId] -= 1; }
+  else if (r.type === 'cropAny') { const cid = r.ids.find(k => (state.inventory.crops[k] || 0) >= r.qty); state.inventory.crops[cid] -= r.qty; }
+  state.inventory.artisan[ag.id] = (state.inventory.artisan[ag.id] || 0) + 1; state.stats.crafted++;
+  updateInventoryDisplay(); showTip(ag.tip); showNotification(`${ag.emoji} ${ag.nameKu} دروست کرا!`);
+  playHarvest(); starBurst(); saveGame(); openWorkshopModal();
+}
+
+function openBazaar() {
+  const city = getCity(); document.getElementById('bazaar-city-name').textContent = city.nameKu;
+  const sellCropIds = Array.from(new Set([...city.crops, ...Object.keys(state.inventory.crops).filter(k => state.inventory.crops[k] > 0)]));
+  const ownedArtisan = ARTISAN_GOODS.filter(ag => (state.inventory.artisan[ag.id] || 0) > 0 || ['molasses','cheese','basuq'].includes(ag.id));
+
+  document.getElementById('sell-list').innerHTML = [
+    ...ownedArtisan.map(ag => {
+      const qty = state.inventory.artisan[ag.id] || 0, price = getPrice(ag.id, ag.sellPrice);
+      return `<div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">${ag.emoji} ${ag.nameKu} (×${qty})</div><div class="bazaar-item-desc">نرخ: ${price}🪙 · ${getTrendBadge(ag.id)}</div></div><button class="bazaar-btn sell-btn" onclick="sellArtisan('${ag.id}', ${price})">فرۆشتن</button></div>`;
+    }),
+    ...sellCropIds.map(cid => {
+      const c = CROPS[cid], price = getPrice(cid, c.sellPrice), qty = state.inventory.crops[cid] || 0;
+      return `<div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">${c.emoji} ${c.nameKu} (×${qty})</div><div class="bazaar-item-desc">نرخ: ${price}🪙 · ${getTrendBadge(cid)}</div></div><button class="bazaar-btn sell-btn" onclick="sellCrop('${cid}', ${price})">فرۆشتن</button></div>`;
+    }),
+    ...Object.values(ANIMAL_PRODUCTS).map(ap => {
+      const qty = state.inventory.animalProducts[ap.id] || 0, price = getPrice(ap.id, ap.price);
+      return `<div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">${ap.emoji} ${ap.nameKu} (×${qty})</div><div class="bazaar-item-desc">نرخ: ${price}🪙 · ${getTrendBadge(ap.id)}</div></div><button class="bazaar-btn sell-btn" onclick="sellAnimalProduct('${ap.id}', ${price})">فرۆشتن</button></div>`;
+    }),
+  ].join('');
+
+  const seedButtons = city.crops.map(cid => {
+    const c = CROPS[cid];
+    return `<div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">🌱 تۆی ${c.nameKu} (×5)</div><div class="bazaar-item-desc">نرخ: ${c.seedPrice}🪙</div></div><button class="bazaar-btn buy-btn" onclick="buySeed('${cid}', 5, ${c.seedPrice})">کڕین</button></div>`;
+  }).join('');
+
+  const plowNext = state.plowTier === 1
+    ? `<div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">⚒️ گاسنی ئاسن (ئاستی ٢)</div><div class="bazaar-item-desc">٢ پارچە زەوی پێکەوە دەگێڵێت و ئاو دەدات | 85🪙</div></div><button class="bazaar-btn buy-btn" onclick="buyUpgrade('plow2', 85)">کڕین</button></div>`
+    : (state.plowTier === 2
+      ? `<div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">🚜 تراکتۆری کێڵگە (ئاستی ٣)</div><div class="bazaar-item-desc">ڕیزێکی تەواو پێکەوە دەگێڵێت و دروێنە دەکات | 180🪙</div></div><button class="bazaar-btn buy-btn" onclick="buyUpgrade('plow3', 180)">کڕین</button></div>`
+      : `<div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">🚜 تراکتۆری کێڵگە</div><div class="bazaar-item-desc">بەرزترین ئاست ✅ کڕاوە</div></div><button class="bazaar-btn buy-btn" disabled>کڕاوە</button></div>`);
+
+  document.getElementById('buy-list').innerHTML = seedButtons + `
+    <div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">🌿 کۆمپۆست / پەینی سروشتی (×5)</div><div class="bazaar-item-desc">تەندروستی زەوی و بەرهەم زیاد دەکات | 20🪙</div></div><button class="bazaar-btn buy-btn" onclick="buyItem('compost', 5, 20)">کڕین</button></div>
+    <div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">🌳 نەمامی دار (×2)</div><div class="bazaar-item-desc">ژینگە و خاک دەپارێزێت | 25🪙</div></div><button class="bazaar-btn buy-btn" onclick="buyItem('saplings', 2, 25)">کڕین</button></div>
+    <div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">🚿 سیستەمی ئاوی دریپ</div><div class="bazaar-item-desc">٤٠٪ ئاو پاشەکەوت دەکات | 80🪙 ${state.inventory.drip_system ? '✅ کڕاوە' : ''}</div></div><button class="bazaar-btn buy-btn" onclick="buyItem('drip_system', 1, 80)" ${state.inventory.drip_system ? 'disabled' : ''}>کڕین</button></div>
+    ${plowNext}
+    <div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">🌾 فراوانکردنی کێڵگە (٤×٤)</div><div class="bazaar-item-desc">زەوی لە ٩ پارچەوە دەکات بە ١٦ پارچە | 140🪙 ${state.farmSize >= 4 ? '✅ کڕاوە' : ''}</div></div><button class="bazaar-btn buy-btn" onclick="buyUpgrade('expand4', 140)" ${state.farmSize >= 4 ? 'disabled' : ''}>کڕین</button></div>
+    <div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">🤝 کرێکاری هاوکاری کێڵگە</div><div class="bazaar-item-desc">خۆکارانە ڕووەکی وشک ئاو دەدات و ئاژەڵ تێر دەکات | 110🪙 ${state.helperHired ? '✅ بەکرێگیراوە' : ''}</div></div><button class="bazaar-btn buy-btn" onclick="buyUpgrade('helper', 110)" ${state.helperHired ? 'disabled' : ''}>بەکرێگرتن</button></div>
+    <div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">🐑 مەڕ</div><div class="bazaar-item-desc">خوری و پەینی سروشتی دەدات | 60🪙</div></div><button class="bazaar-btn buy-btn" onclick="buyAnimal('sheep', 60)">کڕین</button></div>
+    <div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">🐄 مانگا</div><div class="bazaar-item-desc">شیر و پەینی سروشتی دەدات | 95🪙</div></div><button class="bazaar-btn buy-btn" onclick="buyAnimal('cow', 95)">کڕین</button></div>
+    <div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">🐓 مریشک</div><div class="bazaar-item-desc">هێلکەی تازە دەدات | 40🪙</div></div><button class="bazaar-btn buy-btn" onclick="buyAnimal('chicken', 40)">کڕین</button></div>`;
+
+  document.getElementById('bazaar-modal').classList.add('open'); playChime();
+}
+function closeBazaar() { document.getElementById('bazaar-modal').classList.remove('open'); }
+function sellArtisan(id, price) {
+  const ag = ARTISAN_GOODS.find(x => x.id === id), qty = state.inventory.artisan[id] || 0;
+  if (qty <= 0) { showNotification(`${ag.nameKu}ت نییە بۆ فرۆشتن!`); return; }
+  const earned = qty * price; state.coins += earned; state.stats.earned += earned; state.inventory.artisan[id] = 0; finishSale(earned, ag.nameKu);
+}
+function sellCrop(cid, price) {
+  const c = CROPS[cid], qty = state.inventory.crops[cid] || 0;
+  if (qty <= 0) { showNotification(`${c.nameKu}ت نییە بۆ فرۆشتن!`); return; }
+  const earned = qty * price; state.coins += earned; state.stats.earned += earned; state.inventory.crops[cid] = 0; finishSale(earned, c.nameKu);
+}
+function sellAnimalProduct(pid, price) {
+  const ap = ANIMAL_PRODUCTS[pid], qty = state.inventory.animalProducts[pid] || 0;
+  if (qty <= 0) { showNotification(`${ap.nameKu}ت نییە بۆ فرۆشتن!`); return; }
+  const earned = qty * price; state.coins += earned; state.stats.earned += earned; state.inventory.animalProducts[pid] = 0; finishSale(earned, ap.nameKu);
+}
+function finishSale(earned, nameKu) {
+  updateHUD(); updateInventoryDisplay(); showTip(TIPS.sell); showNotification(`+${earned} 🪙 لە فرۆشتنی ${nameKu}!`);
+  playHarvest(); missionProgress('sell1'); starBurst(); saveGame(); openBazaar();
+}
+function buySeed(cid, qty, cost) {
+  if (state.coins < cost) { showNotification('پارەی پێویستت نییە!'); return; }
+  state.coins -= cost; state.inventory.seeds[cid] = (state.inventory.seeds[cid] || 0) + qty;
+  updateHUD(); updateInventoryDisplay(); showTip(TIPS.buy); showNotification(`✅ ${qty} تۆی ${CROPS[cid].nameKu} کڕا!`);
+  playSwoosh(); saveGame(); openBazaar();
+}
+function buyItem(type, qty, cost) {
+  if (state.coins < cost) { showNotification('پارەی پێویستت نییە!'); return; }
+  state.coins -= cost;
+  if (type === 'compost') state.inventory.compost += qty;
+  else if (type === 'saplings') state.inventory.saplings += qty;
+  else if (type === 'drip_system') state.inventory.drip_system = true;
+  updateHUD(); updateInventoryDisplay(); showTip(TIPS.buy); showNotification('✅ کڕین بە سەرکەوتوویی!');
+  playSwoosh(); saveGame(); openBazaar();
+}
+function buyUpgrade(kind, cost) {
+  if (state.coins < cost) { showNotification('پارەی پێویستت نییە!'); return; }
+  state.coins -= cost;
+  if (kind === 'plow2') state.plowTier = 2;
+  else if (kind === 'plow3') { state.plowTier = 3; buildTractor(); }
+  else if (kind === 'helper') { state.helperHired = true; state.helperActive = true; buildHelper(); }
+  else if (kind === 'expand4') {
+    state.farmSize = 4; state._pendingPlots = state.plots.slice(); state._pendingAnimals = state.animals.slice(); buildCityWorld();
+  }
+  updateHUD(); updateInventoryDisplay(); showNotification('🎉 پێشخستنی کێڵگە سەرکەوتوو بوو!');
+  playChime(); starBurst(); saveGame(); openBazaar();
+}
+function buyAnimal(type, cost) {
+  if (state.coins < cost) { showNotification('پارەی پێویستت نییە!'); return; }
+  state.coins -= cost;
+  const tpl = ANIMAL_TEMPLATES[type] || ANIMAL_TEMPLATES.sheep, idx = state.animals.length;
+  const x = 6.5 + (idx % 4) * 2.1, z = 6.5 + Math.floor(idx / 4) * 2.2;
+  const newA = { type:tpl.type, nameKu:tpl.nameKu, emoji:tpl.emoji, product:tpl.product, interval:tpl.interval, x, z, fed:false, timer:0 };
+  state.animals.push(newA);
+  const mesh = makeAnimalMesh(type, idx, false); mesh.position.set(x, 0, z); worldGroup.add(mesh); animalMeshes.push(mesh);
+  updateHUD(); showNotification(`${newA.emoji} ${newA.nameKu}یەکی نوێ کڕا!`);
+  playChime(); saveGame(); openBazaar();
+}
+
+function openAnimalsModal() {
+  document.getElementById('animals-modal-list').innerHTML = state.animals.map((a, idx) => {
+    const prod = ANIMAL_PRODUCTS[a.product];
+    const statusText = a.fed
+      ? `✅ تێرە (${Math.max(1, Math.round(a.interval - a.timer))} چرکە بۆ ${prod.emoji} ${prod.nameKu})`
+      : `🍽️ برسیە — خواردنی بدە بۆ بەرهەمهێنانی ${prod.emoji} ${prod.nameKu}`;
+    return `<div class="bazaar-item"><div class="bazaar-item-info"><div class="bazaar-item-name">${a.emoji} ${a.nameKu}</div><div class="bazaar-item-desc">${statusText}</div></div><button class="bazaar-btn sell-btn" onclick="feedAnimalByIdx(${idx})">${a.fed ? 'تێرە ✓' : 'خواردن پێدان'}</button></div>`;
+  }).join('');
+  document.getElementById('animals-modal').classList.add('open');
+}
+function closeAnimalsModal() { document.getElementById('animals-modal').classList.remove('open'); }
+function feedAnimalByIdx(idx) { const a = state.animals[idx]; if (a) { feedAnimal(a); openAnimalsModal(); } }
+
+function openQuizModal() {
+  const remaining = ECO_QUIZ.map((q, i) => ({ q, i })).filter(x => !state.quizAnswered.includes(x.i));
+  const box = document.getElementById('quiz-content');
+  if (remaining.length === 0) {
+    box.innerHTML = `<p class="quiz-q" style="text-align:center;">🎉 هەموو پرسیارەکانت بە سەرکەوتوویی وەڵام دایەوە! (${ECO_QUIZ.length}/${ECO_QUIZ.length})</p>`;
+  } else {
+    const item = remaining[Math.floor(Math.random() * remaining.length)];
+    const shuffled = item.q.opts.map((text, idx) => ({ text, isCorrect: idx === item.q.ans })).sort(() => Math.random() - 0.5);
+    box.innerHTML = `<div class="quiz-q">${item.q.q}</div>` +
+      shuffled.map(o => `<button class="quiz-opt" onclick="answerQuiz(${item.i}, ${o.isCorrect})">${o.text}</button>`).join('');
+  }
+  document.getElementById('quiz-modal').classList.add('open');
+}
+function closeQuizModal() { document.getElementById('quiz-modal').classList.remove('open'); }
+function answerQuiz(qIdx, isCorrect) {
+  if (isCorrect) {
+    if (!state.quizAnswered.includes(qIdx)) state.quizAnswered.push(qIdx);
+    state.coins += 25; state.stats.earned += 25; scoreChange('soil', +4); scoreChange('env', +4); updateHUD();
+    showNotification('🎓 ئافەرین! وەڵامەکەت ڕاستە +25 🪙'); playChime(); starBurst();
+    if (state.quizAnswered.length >= 4 && state.scores.env >= 80) { state.ecoCertEarned = true; checkEcoCertificate(); }
+    saveGame(); closeQuizModal();
+  } else { showNotification('❌ هەڵە بوو، جارێکی تر هەوڵ بدەوە!'); playTone(170, 0.25, 'sawtooth', 0.06); }
+}
+function openCertModal() { document.getElementById('cert-modal').classList.add('open'); }
+function closeCertModal() { document.getElementById('cert-modal').classList.remove('open'); }
+
+// ─── KURDISTAN MAP ────────────────────────────────────────────
+function openMap() { renderMapGrid(); document.getElementById('map-screen').classList.add('open'); }
+function closeMap() { document.getElementById('map-screen').classList.remove('open'); }
+function renderMapGrid() {
+  document.getElementById('map-grid').innerHTML = state.cities.map(c => `
+    <div class="city-card ${c.unlocked ? 'unlocked' : 'locked'} ${c.id === state.currentCity ? 'current' : ''}"
+         onclick="${c.unlocked ? `selectCity('${c.id}')` : `showNotification('🔒 سەرەتا ئامانجەکانی شاری ئێستات تەواو بکە!')`}">
+      <div class="city-emoji">${c.emoji}</div>
+      <div class="city-name">${c.nameKu}</div>
+      <div class="city-land">${c.landKu} · ${c.landmarkKu || ''}</div>
+      <div class="city-crops">${c.crops.map(id => CROPS[id].emoji + ' ' + CROPS[id].nameKu).join(' · ')}</div>
+      <div class="city-stars">${'⭐'.repeat(c.stars || 0)}${'☆'.repeat(3 - (c.stars || 0))}</div>
+    </div>`).join('');
+}
+function selectCity(id) {
+  if (id === state.currentCity) { closeMap(); return; }
+  state.currentCity = id; const city = getCity(); state.selectedCrop = city.crops[0];
+  city.crops.forEach(cid => { if (!state.inventory.seeds[cid]) state.inventory.seeds[cid] = 4; });
+  state.plots = []; state.animals = []; state.plantedTrees = [];
+  document.getElementById('city-name').textContent = `🏙️ ${city.nameKu}`;
+  buildCityWorld(); initMissions(); ensureTownOrders();
+  updateCropSelectorUI(); updateInventoryDisplay(); updateHUD(); closeMap();
+  showNotification(`🏙️ بەخێربێیت بۆ ${city.nameKu} (${city.landmarkKu})!`);
+  playChime(); saveGame();
+}
+
+// ─── PARTICLES & VISUAL EFFECTS ───────────────────────────────
+function playActionEffect(x, z, color) {
+  for (let i = 0; i < 7; i++) {
+    const p = new THREE.Mesh(new THREE.SphereGeometry(0.085, 3, 3), new THREE.MeshBasicMaterial({ color }));
+    p.position.set(x + (Math.random()-0.5), 0.55, z + (Math.random()-0.5));
+    p.userData.velocity = new THREE.Vector3((Math.random()-0.5)*2.2, 1.6 + Math.random(), (Math.random()-0.5)*2.2);
+    p.userData.life = 1; worldGroup.add(p); particles.push(p);
+  }
+  if (color === 0xCC2200) playHarvest(); else if (color === 0x4FC3F7) playWater(); else playSwoosh();
+}
+function updateParticles(dt) {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i]; p.userData.life -= dt * 1.5; p.userData.velocity.y -= 3 * dt;
+    p.position.addScaledVector(p.userData.velocity, dt);
+    p.material.opacity = Math.max(0, p.userData.life); p.material.transparent = true;
+    if (p.userData.life <= 0) { worldGroup.remove(p); particles.splice(i, 1); }
+  }
+}
+function starBurst(delay=0) {
+  setTimeout(() => {
+    const el = document.createElement('div'); el.className = 'star-burst';
+    el.textContent = ['⭐','✨','🌟','💫'][Math.floor(Math.random()*4)];
+    el.style.left = (30 + Math.random()*40) + '%'; el.style.top = (20 + Math.random()*40) + '%';
+    document.body.appendChild(el); setTimeout(() => el.remove(), 800);
+  }, delay);
+}
+
+// ─── CAMERA-RELATIVE MOVEMENT & INPUT ─────────────────────────
+let moveInterval = null;
+function moveRelative(upDown, leftRight, dist) {
+  if (!farmerGroup) return;
+  const fwdX = -Math.cos(currentCamAngle), fwdZ = -Math.sin(currentCamAngle);
+  const rgtX =  Math.sin(currentCamAngle), rgtZ = -Math.cos(currentCamAngle);
+  const vx = fwdX * upDown + rgtX * leftRight, vz = fwdZ * upDown + rgtZ * leftRight;
+  const len = Math.hypot(vx, vz);
+  if (len > 0) {
+    farmerGroup.position.x = Math.max(-18, Math.min(18, farmerGroup.position.x + (vx/len)*dist));
+    farmerGroup.position.z = Math.max(-18, Math.min(18, farmerGroup.position.z + (vz/len)*dist));
+    farmerGroup.rotation.y = Math.atan2(vx, vz);
+  }
+}
+function startMove(dir) { stopMove(); moveFarmerStep(dir); moveInterval = setInterval(() => moveFarmerStep(dir), 130); }
+function stopMove() { if (moveInterval) { clearInterval(moveInterval); moveInterval = null; } }
+function moveFarmerStep(dir) {
+  if (dir === 'up') moveRelative(1, 0, 0.85);
+  if (dir === 'down') moveRelative(-1, 0, 0.85);
+  if (dir === 'right') moveRelative(0, 1, 0.85);
+  if (dir === 'left') moveRelative(0, -1, 0.85);
+}
+function updateContinuousMovement(dt) {
+  let ud = 0, lr = 0;
+  if (state.keys['ArrowUp']   || state.keys['w'] || state.keys['W']) ud += 1;
+  if (state.keys['ArrowDown'] || state.keys['s'] || state.keys['S']) ud -= 1;
+  if (state.keys['ArrowRight']|| state.keys['d'] || state.keys['D']) lr += 1;
+  if (state.keys['ArrowLeft'] || state.keys['a'] || state.keys['A']) lr -= 1;
+  if (ud !== 0 || lr !== 0) moveRelative(ud, lr, 7.5 * dt);
+}
+function handleKeyDown(e) {
+  if (e.key === 'Escape') { closeBazaar(); closeWorkshopModal(); closeOrdersModal(); closeStyleModal(); closeAlmanacModal(); closeMap(); closeAnimalsModal(); closeQuizModal(); closeCertModal(); closeTutorial(); return; }
+  if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
+  if (e.key === ' ' || e.key === 'Enter') { doCurrentAction(); e.preventDefault(); }
+  if (e.key === 'q' || e.key === 'Q') rotateCam(-1);
+  if (e.key === 'e' || e.key === 'E') rotateCam(1);
+  if (e.key === '=' || e.key === '+') zoomCam(0.15);
+  if (e.key === '-' || e.key === '_') zoomCam(-0.15);
+  if (e.key === '1') setAction('plow');     if (e.key === '2') setAction('plant');
+  if (e.key === '3') setAction('water');    if (e.key === '4') setAction('drip');
+  if (e.key === '5') setAction('compost');  if (e.key === '6') setAction('organic');
+  if (e.key === '7') setAction('harvest');  if (e.key === '8') setAction('feed');
+  if (e.key === '9') setAction('tree');     if (e.key === '0') setAction('chemical');
+  if (e.key === 'b' || e.key === 'B') openBazaar();
+  if (e.key === 'm' || e.key === 'M') openMap();
+}
+
+const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+function onCanvasClick(e) { handleCanvasInteract(e.clientX, e.clientY); }
+function onCanvasTap(e) {
+  if (e.target.id !== 'game-canvas') return;
+  e.preventDefault();
+  if (!e.changedTouches || !e.changedTouches[0]) return;
+  handleCanvasInteract(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+}
+function handleCanvasInteract(cx, cy) {
+  if (document.querySelector('.modal-backdrop.open') ||
+      document.getElementById('map-screen').classList.contains('open') ||
+      document.getElementById('char-select').classList.contains('open') ||
+      document.getElementById('tutorial-overlay').classList.contains('open')) return;
+
+  mouse.x = (cx / window.innerWidth) * 2 - 1; mouse.y = -(cy / window.innerHeight) * 2 + 1;
+  raycaster.setFromCamera(mouse, camera);
+
+  const aHits = raycaster.intersectObjects(animalMeshes, true);
+  if (aHits.length > 0) {
+    let obj = aHits[0].object;
+    while (obj && obj.userData.animalIndex === undefined) obj = obj.parent;
+    const idx = obj ? obj.userData.animalIndex : -1;
+    if (idx >= 0 && state.animals[idx]) {
+      const a = state.animals[idx];
+      farmerGroup.position.x = a.x - 1.5; farmerGroup.position.z = a.z + 1.2;
+      feedAnimal(a); updateHUD(); return;
+    }
+  }
+  const vHits = raycaster.intersectObjects(villagerMeshes.map(v => v.mesh), true);
+  if (vHits.length > 0) {
+    let obj = vHits[0].object;
+    while (obj && !obj.userData.villagerTip) obj = obj.parent;
+    if (obj && obj.userData.villagerTip) { showTip(TIPS[obj.userData.villagerTip]); showNotification('👋 سڵاو لە دراوسێکەت!'); playChime(); return; }
+  }
+  const allHits = raycaster.intersectObjects(worldGroup.children, true);
+  if (allHits.find(h => h.object.userData.isWorkshop)) { openWorkshopModal(); return; }
+
+  const pHits = raycaster.intersectObjects(plotMeshes.map(pm => pm.soil));
+  if (pHits.length > 0) {
+    const idx = plotMeshes.findIndex(pm => pm.soil === pHits[0].object);
+    if (idx >= 0) {
+      const p = state.plots[idx];
+      farmerGroup.position.x = p.x; farmerGroup.position.z = p.z + 2.0;
+      doCurrentAction(); return;
+    }
+  }
+  if (groundMesh) {
+    const gHits = raycaster.intersectObject(groundMesh);
+    if (gHits.length > 0) {
+      const pt = gHits[0].point;
+      farmerGroup.position.x = Math.max(-18, Math.min(18, pt.x));
+      farmerGroup.position.z = Math.max(-18, Math.min(18, pt.z));
+      if (state.currentAction === 'tree') { doPlantTree(pt.x, pt.z); updateHUD(); }
+      else if (state.currentAction === 'feed') { doFeedNearest(); updateHUD(); }
+    }
+  }
+}
+
+function animateAnimals(time) {
+  animalMeshes.forEach((mesh, i) => {
+    const a = state.animals[i]; if (!a) return;
+    const spd = a.type === 'bee' ? 1.8 : 0.55, rad = a.type === 'bee' ? 0.55 : 0.35;
+    mesh.position.x = a.x + Math.sin(time * spd + i * 2.1) * rad;
+    mesh.position.z = a.z + Math.cos(time * (spd * 0.8) + i * 1.7) * rad;
+    mesh.position.y = a.type === 'bee' ? Math.sin(time * 4 + i) * 0.14 : Math.abs(Math.sin(time * 2.2 + i)) * 0.05;
+    mesh.rotation.y = Math.sin(time * 0.35 + i) * 0.5;
+  });
+}
+function animateWildlifeAndMill(time, dt) {
+  if (waterwheelGroup) waterwheelGroup.rotation.z -= dt * 1.6;
+  if (riverMesh) riverMesh.position.y = Math.sin(time * 2.0) * 0.015;
+  treeCanopies.forEach((c, i) => { c.rotation.z = Math.sin(time * 1.1 + i) * 0.03; });
+  smokePuffs.forEach((s, i) => {
+    const cycle = (time * 0.45 + i * 0.5) % 1;
+    s.position.y = s.userData.baseY + cycle * 2.4;
+    s.scale.setScalar(0.6 + cycle * 1.1);
+    s.material.opacity = (1 - cycle) * 0.55;
+  });
+  birdMeshes.forEach(b => {
+    const u = b.userData, ang = time * u.spd + u.phase;
+    b.position.set(Math.cos(ang) * u.r, u.h + Math.sin(time * 2 + u.phase) * 0.6, Math.sin(ang) * u.r);
+    b.rotation.y = -ang;
+    const flap = Math.sin(time * 9 + u.phase) * 0.45;
+    u.lw.rotation.z = flap; u.rw.rotation.z = -flap;
+  });
+  butterflyMeshes.forEach(bf => {
+    const u = bf.userData;
+    bf.position.x = u.bx + Math.sin(time * 1.4 + u.phase) * 1.1;
+    bf.position.z = u.bz + Math.cos(time * 1.1 + u.phase) * 1.1;
+    bf.position.y = 1.6 + Math.sin(time * 3 + u.phase) * 0.3;
+    bf.children[0].rotation.y = Math.sin(time * 14) * 0.7;
+    bf.children[1].rotation.y = -Math.sin(time * 14) * 0.7;
+  });
+}
+function animateVillagers(time) {
+  const fest = !!getActiveFestival(state.day);
+  villagerMeshes.forEach(v => {
+    v.mesh.position.y = Math.abs(Math.sin(time * (fest ? 5.0 : 1.8) + v.idx)) * (fest ? 0.14 : 0.03);
+    v.mesh.rotation.y = -0.6 + Math.sin(time * 0.6 + v.idx) * 0.18;
+  });
+  flameMeshes.forEach((f, i) => f.scale.set(1 + Math.sin(time * 9 + i) * 0.18, 1 + Math.cos(time * 11 + i) * 0.22, 1 + Math.sin(time * 8 + i) * 0.18));
+}
+function animateFarmer(time) { if (farmerGroup) farmerGroup.position.y = Math.sin(time * 2.2) * 0.04; }
+
+// ─── FLOW ─────────────────────────────────────────────────────
+function startTutorial() { state.tutorialStep = 0; showTutorialStep(); }
+function closeTutorial() { document.getElementById('tutorial-overlay').classList.remove('open'); }
+function nextTutorial() { state.tutorialStep++; if (state.tutorialStep >= TUTORIAL_STEPS.length) { closeTutorial(); return; } showTutorialStep(); }
+function showTutorialStep() {
+  const step = TUTORIAL_STEPS[state.tutorialStep];
+  document.getElementById('tut-title').textContent = step.title;
+  document.getElementById('tut-body').textContent = step.body;
+  document.getElementById('tutorial-next').textContent = state.tutorialStep === TUTORIAL_STEPS.length - 1 ? 'دەست پێبکە ✓' : 'دواتر ←';
+  document.getElementById('tutorial-overlay').classList.add('open');
+}
+function selectChar(gender) {
+  state.charGender = gender;
+  document.getElementById('opt-male').classList.toggle('selected', gender === 'male');
+  document.getElementById('opt-female').classList.toggle('selected', gender === 'female');
+}
+function startNewFlow() {
+  localStorage.removeItem(SAVE_KEY);
+  state = defaultState();
+  refreshMarketMultipliers(); ensureTownOrders(); hideSplash();
+  document.getElementById('char-select').classList.add('open');
+  if (!renderer) initThree();
+}
+function continueSavedGame() {
+  const saved = loadSavedGameData(); if (!saved) { startNewFlow(); return; }
+  applySavedData(saved);
+  if (!state.marketMultipliers || Object.keys(state.marketMultipliers).length === 0) refreshMarketMultipliers();
+  ensureTownOrders(); hideSplash();
+  if (!renderer) initThree(); else buildCityWorld();
+  const city = getCity(); document.getElementById('city-name').textContent = `🏙️ ${city.nameKu}`;
+  renderMissions(); updateCropSelectorUI(); updateInventoryDisplay(); updateHUD();
+  showNotification(`💾 کێڵگەکەت گەڕێندرایەوە (${city.nameKu})!`);
+}
+function hideSplash() {
+  const splash = document.getElementById('splash');
+  splash.classList.add('hidden');
+  setTimeout(() => splash.style.display = 'none', 700);
+}
+function confirmChar() {
+  document.getElementById('char-select').classList.remove('open');
+  if (!renderer) initThree(); else buildCityWorld();
+  if (state.missions.length === 0) initMissions();
+  ensureTownOrders(); updateCropSelectorUI(); updateInventoryDisplay(); updateHUD();
+  saveGame(); startTutorial(); playChime();
+}
+window.addEventListener('DOMContentLoaded', () => {
+  if (loadSavedGameData()) document.getElementById('continue-btn').style.display = 'inline-block';
+});
+
+function onResize() {
+  if (!renderer) return;
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  const a = window.innerWidth / window.innerHeight, d = 15.5;
+  camera.left = -d*a; camera.right = d*a; camera.top = d; camera.bottom = -d;
+  camera.zoom = state.camZoom; camera.updateProjectionMatrix();
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05), time = clock.getElapsedTime();
+  updateContinuousMovement(dt);
+  animateFarmer(time);
+  animateAnimals(time);
+  animateWildlifeAndMill(time, dt);
+  animateVillagers(time);
+  updateHelper(dt);
+  updateGrowth(dt);
+  updateParticles(dt);
+
+  currentCamAngle += (state.camAngle - currentCamAngle) * 0.1;
+  if (farmerGroup) {
+    const radius = 42.42;
+    camera.position.x += (farmerGroup.position.x + Math.cos(currentCamAngle) * radius - camera.position.x) * 0.08;
+    camera.position.z += (farmerGroup.position.z + Math.sin(currentCamAngle) * radius - camera.position.z) * 0.08;
+    camera.lookAt(farmerGroup.position.x, 0, farmerGroup.position.z);
+  }
+  renderer.render(scene, camera);
+}
+</script>
+</body>
+</html>
