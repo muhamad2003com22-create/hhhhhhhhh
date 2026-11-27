@@ -432,6 +432,7 @@
     <button class="action-btn" id="btn-harvest"  onclick="setAction('harvest')"> <span class="btn-icon">🍎</span><span class="btn-label">دروێنە</span></button>
     <button class="action-btn" id="btn-feed"     onclick="setAction('feed')">    <span class="btn-icon">🐑</span><span class="btn-label">خواردن</span></button>
     <button class="action-btn" id="btn-tree"     onclick="setAction('tree')">    <span class="btn-icon">🌳</span><span class="btn-label">دار</span></button>
+    <button class="action-btn" id="btn-bake"     onclick="setAction('bake')">    <span class="btn-icon">🫓</span><span class="btn-label">نان کردن</span></button>
     <button class="action-btn warn-btn" id="btn-chemical" onclick="setAction('chemical')"><span class="btn-icon">🧪</span><span class="btn-label">کیمیایی</span></button>
     <button class="action-btn warn-btn" id="btn-burn"     onclick="setAction('burn')">    <span class="btn-icon">🔥</span><span class="btn-label">سووتاندن</span></button>
   </div>
@@ -691,12 +692,28 @@ const TIPS = {
   grandma:     '👵 داپیرە ئامینە: «بەخێربێن بۆ گوندەکەمان! کۆمپۆستی سروشتی تامی میوەکان خۆشتر دەکات.»',
   youngFarmer: '🧑‍🌾 کاک ئارام: «جۆگەلەی ئاوەکە زۆر پاکە — ئاودانی دریپ ئاو پاشەکەوت دەکات!»',
   girl:        '👧 نارین: «وەرە ڕابکەین! پەپوولەکان لە نێو گوڵەکانی بەهاردا یاری دەکەن!»',
-  kidBall:     '⚽ ئاریان: «تۆپەکە لێرە بۆ من بنێرە — بە یەکەوە گەمەی تۆپێن دەکەین!»',
+  kidBall:     '⚽ ئاریان: «تۆپەکە بنێرە ناو گۆڵ! تیمی سوور و شین لە ساحەی دوو گۆڵیدا یاری دەکەن!»',
+  kidBlue:     '⚽ شوان: «ئێمە تیمی شینی گوندین — پێکەوە پاس دەدەین و گۆڵ تۆمار دەکەین!»',
+  kidRed:      '⚽ کارزان: «من گۆڵپارێزم! ناهێڵم تۆپ بچێتە گۆڵی تیمی سوور!»',
   kidChase:    '🦋 لانا: «ناتوانیت بمگریت! من خێراترین ڕاکەری هەڵەبجەم!»',
   kidSwing:    '🎠 دڵخۆش: «واای! لەم جۆلانێیەدا هەست دەکەم لە ئاسمانی کوردستان دەفڕم!»',
   shepherd:    '🐑 کاک شەماڵ: «مەڕ و مانگاکان کاتێک تێر دەبن، شیری تازە و خوری زۆر دەدەن.»',
   artisan:     '🏭 خاتوو ڕۆژان: «تەندووری کارگە گەرمە! وەرە نانی گەرم و باسوقی خۆماڵی دروست بکە.»',
   neighbor:    '🌸 خاتوو گوڵاڵە: «هەنگەکان دارەکان پۆڵێن دەکەن و باخەکەمان پڕبەرهەم دەکەن!»',
+  merchant:    '🧺 مەحموود: «میوەی تازەی هەڵەبجە و هەنگوینی شاخمان هەیە — بازاڕچەمان گەرمە!»',
+  weaver:      '🧵 خاتوو سۆزان: «جلی ڕەنگاوڕەنگی کوردی و فەرشی دەستچن شانازیی گوندەکەمانن.»',
+  teaHost:     '☕ باوکی هەڵۆ: «فەرموو بۆ پیاڵەیەک چای گەرم لە سێبەری کەپرەکەدا!»',
+  barnKeeper:  '🌾 خاتوو شنە: «ئەمبار و سیلووەکان پڕن لە گەنم و هەناری ئەمساڵ!»',
+  kidFountain: '💦 سارا: «ئاوی کانییەکە زۆر سارد و پاکە — گوڵەکان هەموو گەشاونەتەوە!»',
+  kidBoat:     '⛵ ڕێبین: «مراوییەکان لە تەنیشت بەلەمەکە مەلە دەکەن — زۆر خۆشە!»',
+  nomad:       '⛺ کاک ڕێبوار: «بەخێربێن بۆ ڕەشماڵەکەمان! هەوای شاخ و ماستی مەڕ زۆر بەتامە!»',
+  waterfall:   '💧 ئاڤان: «ئاوی تاڤگەی شاخ بەسەر بەردەکاندا دێتە خوارەوە — چ دیمەنێکی نایابە!»',
+  miller:      '⚙️ مام ئومێد: «ئاشی ئاوەکە بێ وەستان دەسووڕێتەوە و گەنم دەکات بە ئاردی تازە.»',
+  gardenAunt:  '🌻 خاتوو بەهار: «گوڵەبەڕۆژە و لالە و ڕەزەکان هەموو دۆڵەکەیان ڕازاندووەتەوە!»',
+  kidKite:     '🪁 دیار: «سەیرکە هەڵەبجە چەندە گەورەیە — لەم دەشتەدا بە ئازادی ڕادەکەین!»',
+  kidFlower:   '🌷 هێلین: «هەموو مێرگەکان پڕن لە گوڵی سوور و زەردی کوردستان!»',
+  bake:        '🫓 نانی تەندوور لە گەنم و جۆی خۆماڵی لە تەنووردا دەبرژێنرێت — بۆنخۆش و بەپیتە!',
+  bakerWoman:  '👩‍🍳 خاتوو شیرین: «تەنوور گەرمە! وەرە تێکۆشە و نانی تەندووری تازە دروست بکەین!»',
 };
 
 const ECO_QUIZ = [
@@ -735,8 +752,8 @@ function defaultState() {
     musicOn: false,
     weather: 'clear',
     inventory: {
-      seeds: { pomegranate:5, walnut:3 },
-      crops: {},
+      seeds: { pomegranate:5, walnut:3, wheat:2 },
+      crops: { wheat:2 },
       artisan: {},
       compost: 3,
       saplings: 2,
@@ -978,7 +995,7 @@ let swingPivot = null, playBallMesh = null;
 let groundMesh, mountainGroup = null, riverMesh = null;
 let plotMeshes = [], animalMeshes = [], villagerMeshes = [], treeCanopies = [], bushCanopies = [];
 let mountainSnowMeshes = [], particles = [], flameMeshes = [], glowWindows = [], glowLanterns = [], smokePuffs = [];
-let birdMeshes = [], butterflyMeshes = [];
+let birdMeshes = [], butterflyMeshes = [], duckMeshes = [], swayMeshes = [], critterMeshes = [];
 let sunLight, hemiLight, nightPointLight, skyDomeMesh;
 let currentCamAngle = Math.PI / 4;
 
@@ -1042,10 +1059,22 @@ function initThree() {
   animate();
 }
 
+const _sharedMats = {};
 function makeMat(color, roughness=0.86, metalness=0.04, opts={}) {
   return new THREE.MeshStandardMaterial({ color, flatShading:true, roughness, metalness, ...opts });
 }
-
+function getSharedMat(color, roughness=0.9) {
+  const cHex = typeof color === 'number' ? color : new THREE.Color(color).getHex();
+  const key = cHex + '_' + roughness;
+  if (!_sharedMats[key]) _sharedMats[key] = new THREE.MeshStandardMaterial({ color: cHex, flatShading:true, roughness, metalness:0.03 });
+  return _sharedMats[key];
+}
+function makeStaticMesh(geo, color, x=0, y=0, z=0, rough=0.9) {
+  const m = new THREE.Mesh(geo, getSharedMat(color, rough));
+  m.position.set(x, y, z);
+  m.castShadow = false; m.receiveShadow = true;
+  return m;
+}
 function makeMesh(geo, color, x=0, y=0, z=0, cast=true, rough=0.86) {
   const m = new THREE.Mesh(geo, makeMat(color, rough));
   m.position.set(x, y, z);
@@ -1060,7 +1089,7 @@ function buildCityWorld() {
   plotMeshes = []; animalMeshes = []; villagerMeshes = [];
   treeCanopies = []; bushCanopies = []; mountainSnowMeshes = [];
   particles = []; flameMeshes = []; glowWindows = []; glowLanterns = [];
-  smokePuffs = []; birdMeshes = []; butterflyMeshes = [];
+  smokePuffs = []; birdMeshes = []; butterflyMeshes = []; duckMeshes = []; swayMeshes = []; critterMeshes = [];
   helperGroup = null; festivalGroup = null; waterwheelGroup = null; starsGroup = null; riverMesh = null;
   swingPivot = null; playBallMesh = null;
 
@@ -1078,13 +1107,40 @@ function buildCityWorld() {
   buildPlayerDecorations();
   buildVillagers();
   buildCityAnimals(city);
-  buildWildlife();
+  buildWildlife(city);
   buildFarmer();
   if (state.helperHired) buildHelper();
   buildFestivalDecor();
   buildSkyDome(city);
   applySeasonVisuals(false);
   applyDayNightVisuals();
+}
+
+const WORLD_BOUND = 44;
+function outsidePitch(x, z) { return x < -13.5 || x > 1.5 || z < 21.8 || z > 31.2; }
+function getGroundY(x, z, city) {
+  if (!outsidePitch(x, z)) return 0;
+  const dist = Math.hypot(x, z);
+  let y = 0;
+  if (dist > 31) {
+    const t = Math.min(1, (dist - 31) / 48);
+    const wave = Math.sin(x * 0.09) * Math.cos(z * 0.08) * 3.8 + Math.sin(x * 0.19 + z * 0.15) * 1.4;
+    const mountainBoost = (city && city.mountains) ? (t * t * 14) : (t * t * 4.5);
+    const riverDip = (city && city.river && z > 8 && z < 26) ? 0.25 : 1;
+    y = Math.max(-0.4, (wave * t + mountainBoost) * riverDip);
+  } else if (dist > 11) {
+    y = (Math.sin(x * 0.25) + Math.cos(z * 0.22)) * 0.04;
+  }
+  return y;
+}
+function getWalkY(x, z) {
+  const city = getCity();
+  let gy = getGroundY(x, z, city);
+  if (city && city.river && Math.abs(x - 0.2) < 1.25 && Math.abs(z - 17.4) < 2.15) {
+    const dz = z - 17.4;
+    gy = Math.max(gy, 0.90 - dz * dz * 0.08);
+  }
+  return gy;
 }
 
 // Seamless 260x260 vertex-colored undulating terrain — zero cut-off edges!
@@ -1102,19 +1158,7 @@ function buildSeamlessTerrain(city) {
 
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
-    const dist = Math.hypot(x, z);
-    let y = 0;
-
-    if (dist > 22) {
-      const t = Math.min(1, (dist - 22) / 50);
-      const wave = Math.sin(x * 0.09) * Math.cos(z * 0.08) * 3.8 + Math.sin(x * 0.19 + z * 0.15) * 1.4;
-      const mountainBoost = city.mountains ? (t * t * 14) : (t * t * 4.5);
-      // Keep river channel corridor lower on left/front
-      const riverDip = (city.river && z > 8 && z < 26) ? 0.25 : 1;
-      y = Math.max(-0.4, (wave * t + mountainBoost) * riverDip);
-    } else if (dist > 11) {
-      y = (Math.sin(x * 0.25) + Math.cos(z * 0.22)) * 0.14;
-    }
+    const y = getGroundY(x, z, city);
     pos.setY(i, y);
 
     if (y > 9.5) tmpC.copy(ridgeC).lerp(hillC, 0.25);
@@ -1272,24 +1316,132 @@ function buildWatermill() {
   worldGroup.add(g);
 }
 
-function buildWildlife() {
-  for (let i = 0; i < 4; i++) {
+function buildWildlife(city) {
+  for (let i = 0; i < 16; i++) {
     const b = new THREE.Group();
     const lw = makeMesh(new THREE.BoxGeometry(0.45, 0.05, 0.16), 0xEAECEE, -0.22, 0, 0, false);
     const rw = makeMesh(new THREE.BoxGeometry(0.45, 0.05, 0.16), 0xEAECEE,  0.22, 0, 0, false);
     b.add(lw); b.add(rw);
-    b.userData = { lw, rw, r: 10 + i * 3, spd: 0.35 + i * 0.05, h: 11 + i * 1.2, phase: i * 1.5 };
+    b.userData = { lw, rw, r: 9 + i * 2.1, spd: 0.28 + (i%4) * 0.06, h: 10 + (i%5) * 1.3, phase: i * 0.9 };
     worldGroup.add(b); birdMeshes.push(b);
   }
-  const bCols = [0xF1C40F, 0xEC407A, 0x29B6F6, 0xFF7043, 0xAB47BC];
-  [[-11,-5],[-11,-1],[7,-10],[-4,-10],[2,8]].forEach(([bx, bz], i) => {
+  const bCols = [0xF1C40F, 0xEC407A, 0x29B6F6, 0xFF7043, 0xAB47BC, 0x66BB6A];
+  [
+    [-11,-5],[-11,-1],[7,-10],[-4,-10],[2,8],[-7,2],[6,-3],[13,-5],[1,12],
+    [-6,13],[4,13],[-14,2],[16,2],[10,-8],[-10,-13],[15,-12],[-4,22],[9,22],
+    [-17,10],[18,-8],[12,11],[-16,-3],[-23,7],[25,-12],[-2,27],[-24,-10],
+    [22,16],[-12,26],[18,22],[-28,15],[8,-24],[-18,-22],[28,4],[-28,-4],
+  ].forEach(([bx, bz], i) => {
     const bf = new THREE.Group();
     bf.add(makeMesh(new THREE.PlaneGeometry(0.26, 0.2), bCols[i % bCols.length], -0.1, 0, 0, false));
     bf.add(makeMesh(new THREE.PlaneGeometry(0.26, 0.2), bCols[i % bCols.length],  0.1, 0, 0, false));
     bf.children.forEach(w => { w.material.side = THREE.DoubleSide; });
-    bf.userData = { bx, bz, phase: i * 1.3 };
-    bf.position.set(bx, 1.6, bz);
+    bf.userData = { bx, bz, phase: i * 1.15 };
+    bf.position.set(bx, 1.5, bz);
     worldGroup.add(bf); butterflyMeshes.push(bf);
+  });
+
+  if (city && city.river) {
+    [
+      [-26.0, 14.5, 1.4], [-21.5, 15.8, 2.9], [-18.0, 16.5, 0.6], [-13.5, 19.2, 2.2],
+      [-4.8, 17.6, 0], [-3.4, 17.1, 1.8], [6.2, 19.6, 3.1], [7.8, 20.2, 4.7],
+      [13.5, 21.4, 1.1], [19.5, 20.6, 3.8], [26.0, 20.0, 2.4], [32.0, 19.4, 0.9],
+    ].forEach(([dx, dz, ph]) => {
+      const d = new THREE.Group();
+      d.add(makeMesh(new THREE.SphereGeometry(0.26, 6, 5), 0xF8F9F9, 0, 0.16, 0, true, 0.7));
+      d.add(makeMesh(new THREE.SphereGeometry(0.14, 5, 4), 0xFFFFFF, 0.2, 0.34, 0, false, 0.7));
+      d.add(makeMesh(new THREE.ConeGeometry(0.06, 0.14, 4), 0xE67E22, 0.34, 0.32, 0, false));
+      d.children[2].rotation.z = -Math.PI / 2;
+      d.position.set(dx, 0.22, dz);
+      d.userData = { bx: dx, bz: dz, phase: ph };
+      worldGroup.add(d); duckMeshes.push(d);
+    });
+    [
+      [-20,16],[-17,17.2],[-14,18.8],[-9.5,19.4],[-6.8,18.0],[-2.2,17.2],
+      [3.5,18.4],[8.8,20.4],[11.5,21.0],[16.0,21.5],[22.0,20.2],[-15,17.6],
+      [-7.5,19.1],[2.0,17.6],[10.0,20.8],[17.8,21.2],[-25,15.5],[27,20.2],
+      [-28,15.0],[31,19.5],[12.5,21.8],[-11.0,19.6],[4.8,18.8],[24.5,20.4],
+    ].forEach(([lx, lz], i) => {
+      worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.32, 0.32, 0.04, 7), 0x27ae60, lx, 0.18, lz, false, 0.65));
+      if (i % 2 === 0) worldGroup.add(makeMesh(new THREE.DodecahedronGeometry(0.12, 0), i%4 ? 0xEC407A : 0xFFF9C4, lx, 0.26, lz, false, 0.6));
+    });
+  }
+
+  // Adorable bunnies, hens/chicks, lambs, village cats, horses & donkeys across valley
+  [
+    { kind:'rabbit', x:-10.4, z:-8.2, r:0.65, spd:1.4, ph:0.2 },
+    { kind:'rabbit', x:  9.6, z:-4.8, r:0.60, spd:1.3, ph:2.1 },
+    { kind:'rabbit', x: -4.2, z:21.5, r:0.70, spd:1.5, ph:3.8 },
+    { kind:'rabbit', x:-12.8, z:12.8, r:0.55, spd:1.4, ph:1.2 },
+    { kind:'hen',    x: 12.6, z:11.0, r:0.75, spd:1.1, ph:0.8 },
+    { kind:'hen',    x:-15.2, z: 2.0, r:0.80, spd:1.0, ph:3.4 },
+    { kind:'hen',    x:-12.6, z: 9.2, r:0.65, spd:1.2, ph:2.0 },
+    { kind:'chick',  x: 14.4, z:10.4, r:0.55, spd:1.8, ph:1.5 },
+    { kind:'chick',  x: 13.0, z:12.4, r:0.50, spd:1.9, ph:4.1 },
+    { kind:'chick',  x:-14.4, z: 3.0, r:0.55, spd:1.7, ph:0.5 },
+    { kind:'lamb',   x:  9.0, z: 9.8, r:0.70, spd:0.9, ph:2.6 },
+    { kind:'lamb',   x: 11.9, z:10.2, r:0.65, spd:1.0, ph:4.2 },
+    { kind:'lamb',   x:  7.8, z:11.8, r:0.60, spd:1.1, ph:1.4 },
+    { kind:'lamb',   x: 10.6, z: 7.4, r:0.65, spd:0.95,ph:5.1 },
+    { kind:'lamb',   x: 26.5, z:-15.5,r:0.90, spd:0.8, ph:1.9 },
+    { kind:'lamb',   x: 29.0, z:-14.5,r:0.85, spd:0.9, ph:3.5 },
+    { kind:'cat',    x: 14.2, z:-1.4, r:0.45, spd:0.7, ph:0.9 },
+    { kind:'cat',    x: 18.8, z: 4.5, r:0.50, spd:0.65,ph:2.8 },
+    { kind:'horse',  x:-21.5, z:-2.8, r:1.20, spd:0.42,ph:0.4, col:0x6e3b1e },
+    { kind:'horse',  x: 27.2, z:-12.2,r:1.30, spd:0.38,ph:2.5, col:0x9c5a28 },
+    { kind:'horse',  x:-13.2, z:27.5, r:1.40, spd:0.40,ph:4.1, col:0xF4F6F7 },
+    { kind:'horse',  x:-31.5, z:24.8, r:1.35, spd:0.44,ph:0.8, col:0x8B4513 },
+    { kind:'horse',  x: 34.5, z:16.5, r:1.25, spd:0.39,ph:3.1, col:0xD35400 },
+    { kind:'donkey', x:-26.5, z: 8.8, r:0.95, spd:0.45,ph:1.7 },
+    { kind:'donkey', x:  7.2, z:27.0, r:1.10, spd:0.40,ph:3.2 },
+    { kind:'donkey', x:-38.0, z:17.5, r:1.05, spd:0.42,ph:2.3 },
+    { kind:'lamb',   x:-32.0, z:26.5, r:0.85, spd:0.95,ph:1.1 },
+    { kind:'lamb',   x:-34.5, z:23.8, r:0.90, spd:0.90,ph:3.6 },
+    { kind:'lamb',   x:-35.5, z:-21.5,r:0.95, spd:0.85,ph:2.2 },
+    { kind:'rabbit', x:-33.5, z:34.0, r:0.70, spd:1.45,ph:0.6 },
+    { kind:'rabbit', x: 35.0, z:-20.5,r:0.65, spd:1.40,ph:2.9 },
+    { kind:'hen',    x:-27.2, z:30.2, r:0.70, spd:1.15,ph:1.3 },
+    { kind:'chick',  x:-26.4, z:31.5, r:0.55, spd:1.80,ph:3.9 },
+  ].forEach(c => {
+    const g = new THREE.Group();
+    if (c.kind === 'rabbit') {
+      g.add(makeMesh(new THREE.SphereGeometry(0.20, 5, 4), 0xF4F6F7, 0, 0.20, 0, true, 0.8));
+      g.add(makeMesh(new THREE.SphereGeometry(0.13, 5, 4), 0xFFFFFF, 0.16, 0.34, 0, false, 0.8));
+      [-0.05, 0.05].forEach(oz => g.add(makeMesh(new THREE.BoxGeometry(0.05, 0.20, 0.04), 0xF5B7B1, 0.14, 0.50, oz, false)));
+    } else if (c.kind === 'lamb') {
+      g.add(makeMesh(new THREE.SphereGeometry(0.30, 5, 4), 0xFDFEFE, 0, 0.36, 0, true, 0.9));
+      g.add(makeMesh(new THREE.BoxGeometry(0.22, 0.22, 0.22), 0x3D3D3D, 0.28, 0.44, 0, false, 0.85));
+      [-0.14, 0.14].forEach(ox => [-0.09, 0.09].forEach(oz => g.add(makeMesh(new THREE.BoxGeometry(0.07, 0.20, 0.07), 0x2C3E50, ox, 0.10, oz, false))));
+    } else if (c.kind === 'cat') {
+      g.add(makeMesh(new THREE.BoxGeometry(0.34, 0.20, 0.18), 0xe67e22, 0, 0.16, 0, true, 0.8));
+      g.add(makeMesh(new THREE.BoxGeometry(0.18, 0.17, 0.17), 0xe67e22, 0.20, 0.28, 0, false, 0.8));
+      [-0.05, 0.05].forEach(oz => g.add(makeMesh(new THREE.ConeGeometry(0.04, 0.09, 4), 0xd35400, 0.20, 0.40, oz, false)));
+      g.add(makeMesh(new THREE.BoxGeometry(0.22, 0.05, 0.05), 0xd35400, -0.22, 0.24, 0, false));
+    } else if (c.kind === 'horse' || c.kind === 'donkey') {
+      const sc = c.kind === 'donkey' ? 0.78 : 1.0, hc = c.col || 0x7f8c8d;
+      g.add(makeMesh(new THREE.BoxGeometry(1.55 * sc, 0.68 * sc, 0.72 * sc), hc, 0, 0.86 * sc, 0, true, 0.8));
+      const nk = makeMesh(new THREE.BoxGeometry(0.36 * sc, 0.62 * sc, 0.34 * sc), hc, 0.78 * sc, 1.24 * sc, 0, true, 0.8);
+      nk.rotation.z = -0.35; g.add(nk);
+      g.add(makeMesh(new THREE.BoxGeometry(0.48 * sc, 0.32 * sc, 0.32 * sc), hc, 1.04 * sc, 1.46 * sc, 0, false, 0.8));
+      if (c.kind === 'donkey') {
+        [-0.08, 0.08].forEach(oz => g.add(makeMesh(new THREE.ConeGeometry(0.06, 0.26, 4), hc, 0.96*sc, 1.72*sc, oz, false)));
+        [-0.42, 0.42].forEach(oz => g.add(makeMesh(new THREE.BoxGeometry(0.45, 0.36, 0.22), 0xb88642, -0.05, 0.95*sc, oz*sc)));
+      }
+      g.add(makeMesh(new THREE.BoxGeometry(0.12*sc, 0.56*sc, 0.14*sc), 0x2c1b0e, -0.82*sc, 0.84*sc, 0, false));
+      [-0.52*sc, 0.52*sc].forEach(lx => [-0.22*sc, 0.22*sc].forEach(lz =>
+        g.add(makeMesh(new THREE.BoxGeometry(0.15*sc, 0.62*sc, 0.15*sc), 0x2c1b0e, lx, 0.31*sc, lz, true))));
+    } else {
+      const sc = c.kind === 'chick' ? 0.65 : 1.0, col = c.kind === 'chick' ? 0xF9E79F : 0xD35400;
+      g.add(makeMesh(new THREE.SphereGeometry(0.18 * sc, 5, 4), col, 0, 0.18 * sc, 0, true, 0.8));
+      g.add(makeMesh(new THREE.SphereGeometry(0.11 * sc, 4, 4), col, 0.16 * sc, 0.30 * sc, 0, false, 0.8));
+      if (c.kind === 'hen') g.add(makeMesh(new THREE.BoxGeometry(0.05, 0.08, 0.04), 0xC0392B, 0.16, 0.41, 0, false));
+      g.add(makeMesh(new THREE.ConeGeometry(0.035 * sc, 0.08 * sc, 4), 0xF39C12, 0.27 * sc, 0.28 * sc, 0, false));
+      g.children[g.children.length - 1].rotation.z = -Math.PI / 2;
+    }
+    const gy = getGroundY(c.x, c.z, city);
+    g.position.set(c.x, gy, c.z);
+    g.userData = { bx: c.x, bz: c.z, by: gy, r: c.r, spd: c.spd, ph: c.ph, hop: c.kind === 'rabbit' || c.kind === 'lamb' };
+    worldGroup.add(g); critterMeshes.push(g);
   });
 }
 
@@ -1373,6 +1525,14 @@ function buildVillageHouses() {
   };
   const h1 = makeHouse(0xb88b4a); h1.position.set(17, 0, -6); worldGroup.add(h1);
   const h2 = makeHouse(0xad8143); h2.position.set(22, 0, 7); h2.scale.setScalar(0.78); worldGroup.add(h2);
+  const h3 = makeHouse(0xc39453); h3.position.set(24.5, 0, -5.0); h3.rotation.y = -0.35; h3.scale.setScalar(0.84); worldGroup.add(h3);
+  const h4 = makeHouse(0xa97e42); h4.position.set(-24.2, getGroundY(-24.2, -13.0, getCity()), -13.0); h4.rotation.y = 0.52; h4.scale.setScalar(0.82); worldGroup.add(h4);
+  const h5 = makeHouse(0xc59a5b); h5.position.set(14.8, getGroundY(14.8, 23.2, getCity()), 23.2); h5.rotation.y = -0.32; h5.scale.setScalar(0.80); worldGroup.add(h5);
+  const h6 = makeHouse(0xb48a4f); h6.position.set(-29.5, getGroundY(-29.5, 11.5, getCity()), 11.5); h6.rotation.y = 0.82; h6.scale.setScalar(0.76); worldGroup.add(h6);
+  // South-West Village Hamlet (where players walk across bridge/river) & East Hill Homesteads
+  const h7 = makeHouse(0xb98b4e); h7.position.set(-28.5, getGroundY(-28.5, 31.5, getCity()), 31.5); h7.rotation.y = 0.42; h7.scale.setScalar(0.84); worldGroup.add(h7);
+  const h8 = makeHouse(0xc49557); h8.position.set(-37.5, getGroundY(-37.5, 22.5, getCity()), 22.5); h8.rotation.y = 0.72; h8.scale.setScalar(0.78); worldGroup.add(h8);
+  const h9 = makeHouse(0xaf8245); h9.position.set( 35.5, getGroundY( 35.5, 19.5, getCity()), 19.5); h9.rotation.y = -0.58; h9.scale.setScalar(0.80); worldGroup.add(h9);
 }
 
 function buildWorkshop() {
@@ -1413,48 +1573,665 @@ function createFruitTreeMesh(x, z, fruitColor=0xB71C1C) {
       g.add(makeMesh(new THREE.SphereGeometry(0.14, 5, 4), fruitColor, Math.cos(ang)*0.7, 1.7 + (i%2)*0.45, Math.sin(ang)*0.7, false, 0.5));
     }
   }
-  g.position.set(x, 0, z); return g;
+  g.position.set(x, getGroundY(x, z, getCity()), z); return g;
 }
 
 function buildOrchardAndTrees(city) {
   const primaryCrop = CROPS[city.crops[0]], fruitCol = primaryCrop && primaryCrop.style === 'orchard' ? primaryCrop.color : 0xB71C1C;
-  [[-13,-9],[-13,-4.5],[-13,0],[9,-10],[9,-14],[4,-12],[0,-12],[-4,-12]].forEach(([x,z]) => worldGroup.add(createFruitTreeMesh(x, z, fruitCol)));
+  [
+    [-13,-9],[-13,-4.5],[9,-10],[9,-14],[4,-12],[0,-12],[-4,-12],[12,-14.5],
+    [-18,-7.5],[-15,12.2],[7.5,-15.5],[-10.5,-17.5],[17.5,14.5],[-7.5,32.8],[5.5,24.2],
+    [-19,22.5],[20,10.5],[-22,-18],[24,-19],[-32,4],[-31,-11],[10,27],[-15,31],[25,25],
+  ].forEach(([x,z]) => { if (outsidePitch(x, z)) worldGroup.add(createFruitTreeMesh(x, z, fruitCol)); });
   (state.plantedTrees || []).forEach(t => worldGroup.add(createFruitTreeMesh(t.x, t.z, fruitCol)));
-  [[-21,-15],[-25,-9],[-29,-4],[26,-20],[29,-11]].forEach(([x,z]) => {
+
+  // Lush hillside pine, cypress & walnut forest ringing the whole 88x88 valley
+  const woods = [
+    [-21,-15,0],[-25,-9,1],[-29,-4,0],[26,-20,0],[29,-11,1],
+    [-22,4,1],[-19,9,0],[-27,10,0],[29,-2,0],[27,3,1],[25,14,0],
+    [-24,23,0],[-22,28,1],[6,26,0],[13,26,1],[20,24,0],
+    [-10,-19,0],[2,-20,1],[16,-16,0],[21,-13,1],[-17,-12,1],[19,17,0],
+    [-26,18,1],[-28,2,0],[-21,32,0],[24,21,1],[17,-20,0],[28,-3,0],
+    [-31,-14,1],[-32,8,0],[-30,22,1],[31,-15,0],[32,7,1],[28,20,0],
+    [-22,-22,0],[-5,-23,1],[9,-22,0],[22,-22,1],[-6,36,0],[16,28,1],[-21,29,0],
+    [-35,-6,1],[-36,16,0],[-34,-21,0],[35,-8,1],[35,15,0],[34,26,1],
+    [-28,31,0],[-11,34,1],[4,34,0],[19,33,1],[-8,-31,0],[5,-31,1],[18,-29,0],
+    [-26,-29,1],[32,-26,0],[-38,2,1],[38,2,0],[-35,27,1],[31,-29,0],
+  ];
+  const extraWoods = [];
+  for (let i = 0; i < 190; i++) {
+    const ang = i * 2.39996, rad = 26 + Math.sqrt(i / 190) * 30;
+    const wx = Math.cos(ang) * rad, wz = Math.sin(ang) * rad;
+    if (!outsidePitch(wx, wz) || Math.abs(wz - 18.5) < 3.2 || (Math.hypot(wx + 30, wz - 28) < 9.5) || (Math.hypot(wx - 35, wz - 19) < 6.5)) continue;
+    extraWoods.push([Number(wx.toFixed(1)), Number(wz.toFixed(1)), i % 3 === 0 ? 1 : 0]);
+  }
+  [...woods, ...extraWoods].forEach(([x, z, kind]) => {
+    if (!outsidePitch(x, z)) return;
     const g = new THREE.Group();
-    g.add(makeMesh(new THREE.CylinderGeometry(0.22, 0.34, 2.6, 6), 0x482c14, 0, 1.3, 0, true, 0.94));
-    const c = makeMesh(new THREE.DodecahedronGeometry(2.05, 1), 0x1b5227, 0, 3.55, 0, true, 0.88);
-    g.add(c); treeCanopies.push(c); g.position.set(x, 0, z); worldGroup.add(g);
+    g.add(makeStaticMesh(new THREE.CylinderGeometry(0.20, 0.32, 2.4, 5), 0x482c14, 0, 1.2, 0, 0.94));
+    const c = kind === 1
+      ? makeMesh(new THREE.ConeGeometry(1.18, 3.7, 6), 0x1d5e2c, 0, 3.65, 0, Math.hypot(x, z) < 34, 0.88)
+      : makeMesh(new THREE.DodecahedronGeometry(1.95, 0), 0x1e5c2b, 0, 3.35, 0, Math.hypot(x, z) < 34, 0.88);
+    g.add(c); treeCanopies.push(c); g.position.set(x, getGroundY(x, z, city), z); worldGroup.add(g);
   });
-  for (let i = 0; i < 18; i++) {
-    const bx = (Math.random()-0.5)*58, bz = (Math.random()-0.5)*58;
-    if (Math.abs(bx) > 14 || Math.abs(bz) > 14) {
-      const b = makeMesh(new THREE.DodecahedronGeometry(0.45 + Math.random()*0.25, 0), new THREE.Color().setHSL(0.3 + Math.random()*0.05, 0.55, 0.28), bx, 0.35, bz, true, 0.9);
-      bushCanopies.push(b); worldGroup.add(b);
+
+  // Procedural outer ring berry shrubs & boulders spanning [-54..+54]
+  for (let i = 0; i < 95; i++) {
+    const ang = i * 1.97 + 0.5, rad = 20 + Math.sqrt(i / 95) * 34;
+    const sx = Math.cos(ang) * rad, sz = Math.sin(ang) * rad;
+    if (!outsidePitch(sx, sz) || Math.abs(sz - 18.5) < 2.8) continue;
+    const gy = getGroundY(sx, sz, city);
+    const b = makeMesh(new THREE.DodecahedronGeometry(0.56 + (i%3)*0.12, 0), new THREE.Color().setHSL(0.31 + (i%4)*0.02, 0.56, 0.30), sx, gy + 0.36, sz, false, 0.88);
+    bushCanopies.push(b); worldGroup.add(b);
+    if (i % 3 === 0) worldGroup.add(makeStaticMesh(new THREE.DodecahedronGeometry(0.42, 0), 0x7b8387, sx + 0.8, gy + 0.2, sz - 0.5, 0.94));
+  }
+
+  // Dense berry shrubs & mossy boulders spanning inner & outer foothills
+  const shrubs = [
+    [-15,-7],[14,-11],[18,-10],[21,1],[-18,6],[-19,-2],[16,12],[11,15],
+    [-16,14],[-11,22],[3,23],[12,24],[20,21],[-22,19],[7,-16],[-3,-16],
+    [-7.5,2.5],[7.8,1.2],[-8.5,14.5],[4.2,15.6],[19.5,-8.0],[24.5,10.5],[-22.5,-1.5],[-23.0,9.5],
+    [-6.5,-11.5],[6.8,-11.2],[20.5,-15.5],[-19.5,-18.0],[24.0,0.5],[-26.0,15.0],
+    [-10.5,26.0],[1.5,25.5],[14.0,26.5],[22.5,18.0],[-13.5,15.2],[6.0,16.0],
+    [-8.5,-14.8],[11.5,-16.0],[17.0,16.5],[-19.5,25.5],[27.0,-10.0],[-28.0,-9.0],
+    [-5, -26],[2, -26],[25, -18],[30, -14],[-33, 5],[-33, 18],[-18, 30],[8, 31],[26, 23],[33, 10],
+  ];
+  shrubs.forEach(([bx, bz], i) => {
+    if (!outsidePitch(bx, bz)) return;
+    const gy = getGroundY(bx, bz, city);
+    const b = makeMesh(new THREE.DodecahedronGeometry(0.54 + (i%3)*0.12, 0), new THREE.Color().setHSL(0.31 + (i%4)*0.02, 0.56, 0.30), bx, gy + 0.36, bz, false, 0.88);
+    bushCanopies.push(b); worldGroup.add(b);
+    if (i % 2 === 0) {
+      for (let k = 0; k < 3; k++) worldGroup.add(makeMesh(new THREE.SphereGeometry(0.08, 4, 3), k%2 ? 0xe74c3c : 0xf1c40f, bx + (k-1)*0.22, gy + 0.52, bz + 0.35, false, 0.6));
     }
+  });
+  [
+    [-16,11],[15,10],[-8,-13],[18,-1],[2,21],[-13,21],[11,21],[21,15],[-20,-8],
+    [-25,11],[26,5],[19,-14],[-12,-20],[8,-19],[-6,33],[17,24],[-23,24],[25,19],
+    [-5,-28],[1,-27],[31,-19],[-32,-2],[-24,30],[12,32],
+  ].forEach(([rx, rz], i) => {
+    if (!outsidePitch(rx, rz)) return;
+    worldGroup.add(makeMesh(new THREE.DodecahedronGeometry(0.38 + (i%2)*0.16, 0), 0x7b8387, rx, getGroundY(rx, rz, city) + 0.2, rz, false, 0.94));
+  });
+}
+
+function makeFlowerCluster(x, z, seed=0) {
+  const g = new THREE.Group();
+  const cols = [0xEC407A, 0xFFD700, 0xE53935, 0xAB47BC, 0xFF8A65];
+  g.add(makeMesh(new THREE.CylinderGeometry(0.65, 0.72, 0.06, 7), 0x3b7a34, 0, 0.03, 0, false, 0.92));
+  for (let i = 0; i < 6; i++) {
+    const ang = (i / 6) * Math.PI * 2 + seed;
+    const dist = 0.18 + (i % 2) * 0.24, px = Math.cos(ang) * dist, pz = Math.sin(ang) * dist;
+    const stalk = makeMesh(new THREE.CylinderGeometry(0.022, 0.028, 0.34, 4), 0x2e7d32, px, 0.18, pz, false);
+    const petal = makeMesh(new THREE.DodecahedronGeometry(0.11, 0), cols[(i + seed) % cols.length], px, 0.36, pz, false, 0.65);
+    g.add(stalk); g.add(petal);
+  }
+  const sunSway = new THREE.Group();
+  sunSway.add(makeMesh(new THREE.CylinderGeometry(0.03, 0.035, 0.68, 4), 0x33691e, 0, 0.34, 0, false));
+  sunSway.add(makeMesh(new THREE.CylinderGeometry(0.18, 0.18, 0.06, 7), 0xF1C40F, 0, 0.70, 0, false, 0.6));
+  sunSway.add(makeMesh(new THREE.SphereGeometry(0.09, 5, 4), 0x4e321a, 0, 0.72, 0.02, false, 0.9));
+  sunSway.children[1].rotation.x = Math.PI / 3;
+  sunSway.position.set(0.1, 0, -0.08);
+  g.add(sunSway); swayMeshes.push(sunSway);
+  g.position.set(x, getGroundY(x, z, getCity()), z);
+  return g;
+}
+
+function makePathStones(pts) {
+  pts.forEach(([x, z], i) => {
+    const s = makeMesh(new THREE.CylinderGeometry(0.32 + (i%2)*0.07, 0.38, 0.06, 7), (i%2 ? 0x9b9286 : 0x877e72), x, 0.04, z, false, 0.95);
+    s.rotation.y = i * 0.6; worldGroup.add(s);
+  });
+}
+
+function makeKepirGazebo(x, z) {
+  const g = new THREE.Group();
+  [[-1.3,-1.1],[1.3,-1.1],[-1.3,1.1],[1.3,1.1]].forEach(([px, pz]) =>
+    g.add(makeMesh(new THREE.CylinderGeometry(0.08, 0.10, 2.25, 5), 0x5d3a1a, px, 1.12, pz)));
+  g.add(makeMesh(new THREE.BoxGeometry(3.1, 0.16, 2.7), 0x8d6e3f, 0, 2.28, 0, true, 0.92));
+  for (let i = -2; i <= 2; i++) g.add(makeMesh(new THREE.CylinderGeometry(0.045, 0.045, 2.8, 4), 0x4e321a, i*0.58, 2.15, 0, false));
+  // Raised sakô platform + traditional red/gold Kurdish carpet + tea tray
+  g.add(makeMesh(new THREE.BoxGeometry(2.5, 0.24, 2.1), 0x776f65, 0, 0.12, 0, true, 0.92));
+  g.add(makeMesh(new THREE.BoxGeometry(2.1, 0.05, 1.65), 0xa93226, 0, 0.26, 0, false, 0.8));
+  g.add(makeMesh(new THREE.BoxGeometry(1.6, 0.06, 1.15), 0xd4ac0d, 0, 0.27, 0, false, 0.78));
+  g.add(makeMesh(new THREE.BoxGeometry(1.25, 0.07, 0.8), 0x1a5276, 0, 0.28, 0, false, 0.78));
+  [[-0.75, -0.45], [0.75, -0.45]].forEach(([cx, cz]) =>
+    g.add(makeMesh(new THREE.BoxGeometry(0.45, 0.2, 0.34), 0xc0392b, cx, 0.36, cz, true, 0.85)));
+  // Brass tea tray & Kurdish teapot (قۆری و سینی)
+  g.add(makeMesh(new THREE.CylinderGeometry(0.32, 0.28, 0.04, 8), 0xF1C40F, 0, 0.31, 0.15, false, 0.35));
+  g.add(makeMesh(new THREE.CylinderGeometry(0.09, 0.13, 0.22, 7), 0xd68910, 0, 0.43, 0.15, false, 0.35));
+  // Hanging warm lantern
+  const bulb = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.24), new THREE.MeshBasicMaterial({ color:0xFFDD44 }));
+  bulb.position.set(1.15, 1.92, 0.95); g.add(bulb); glowLanterns.push(bulb);
+  g.position.set(x, getGroundY(x, z, getCity()), z);
+  return g;
+}
+
+function makeHarvestCart(x, z) {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.BoxGeometry(2.1, 0.22, 1.35), 0x6e421f, 0, 0.56, 0, true, 0.88));
+  [[-0.98, 0], [0.98, 0]].forEach(([sx]) => g.add(makeMesh(new THREE.BoxGeometry(0.12, 0.48, 1.35), 0x563518, sx, 0.86, 0)));
+  [[0, 0.62], [0, -0.62]].forEach(([, sz]) => g.add(makeMesh(new THREE.BoxGeometry(2.05, 0.44, 0.1), 0x563518, 0, 0.84, sz)));
+  [[-0.65, 0.76], [-0.65, -0.76], [0.65, 0.76], [0.65, -0.76]].forEach(([wx, wz]) => {
+    const w = makeMesh(new THREE.CylinderGeometry(0.38, 0.38, 0.12, 8), 0x482c14, wx, 0.38, wz);
+    w.rotation.x = Math.PI / 2; g.add(w);
+  });
+  // Grain sacks, red pomegranates & orange pumpkins inside cart
+  g.add(makeMesh(new THREE.DodecahedronGeometry(0.36, 0), 0xd4b882, -0.45, 0.88, -0.15, true, 0.9));
+  g.add(makeMesh(new THREE.DodecahedronGeometry(0.34, 0), 0xc7a872,  0.38, 0.88, -0.2, true, 0.9));
+  g.add(makeMesh(new THREE.SphereGeometry(0.24, 6, 5), 0xe67e22,  0.42, 0.86, 0.26, true, 0.7));
+  [[-0.08,0.22],[0.12,0.3],[0.02,0.08],[-0.2,0.28]].forEach(([px, pz]) =>
+    g.add(makeMesh(new THREE.SphereGeometry(0.14, 5, 4), 0xc0392b, px, 0.82, pz, false, 0.55)));
+  g.add(makeMesh(new THREE.CylinderGeometry(0.28, 0.30, 0.72, 7), 0x6e421f, 1.45, 0.36, -0.35, true, 0.88));
+  g.position.set(x, 0, z); g.rotation.y = 0.35;
+  return g;
+}
+
+function makeChickenCoop(x, z) {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.BoxGeometry(1.75, 1.25, 1.45), 0x9b6b3b, 0, 0.62, 0, true, 0.9));
+  const roof = makeMesh(new THREE.ConeGeometry(1.45, 0.85, 4), 0x7b241c, 0, 1.65, 0, true, 0.88);
+  roof.rotation.y = Math.PI / 4; g.add(roof);
+  g.add(makeMesh(new THREE.BoxGeometry(0.45, 0.6, 0.08), 0x2c1b0e, 0, 0.35, 0.73, false));
+  const ramp = makeMesh(new THREE.BoxGeometry(0.4, 0.08, 0.85), 0x6e421f, 0, 0.16, 1.05, true, 0.9);
+  ramp.rotation.x = 0.35; g.add(ramp);
+  g.position.set(x, 0, z); g.rotation.y = -0.5;
+  return g;
+}
+
+function makeVegetablePatch(x, z) {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.BoxGeometry(2.3, 0.24, 1.45), 0x5d3a1a, 0, 0.12, 0, true, 0.92));
+  g.add(makeMesh(new THREE.BoxGeometry(2.05, 0.22, 1.20), 0x4b2f16, 0, 0.16, 0, false, 0.95));
+  [[-0.65, -0.25, 0xe67e22], [0.55, 0.22, 0xe67e22], [-0.1, 0.26, 0x1e8449]].forEach(([px, pz, col]) =>
+    g.add(makeMesh(new THREE.SphereGeometry(0.22, 6, 5), col, px, 0.36, pz, true, 0.72)));
+  [[0.1, -0.25], [-0.6, 0.25], [0.65, -0.22]].forEach(([gx, gz]) =>
+    g.add(makeMesh(new THREE.DodecahedronGeometry(0.18, 0), 0x27ae60, gx, 0.34, gz, true, 0.8)));
+  g.position.set(x, getGroundY(x, z, getCity()), z);
+  return g;
+}
+
+function makeRiverBridge(x, z) {
+  const g = new THREE.Group();
+  [[-1.1, -1.7], [1.1, -1.7], [-1.1, 1.7], [1.1, 1.7]].forEach(([px, pz]) =>
+    g.add(makeMesh(new THREE.CylinderGeometry(0.1, 0.12, 1.5, 5), 0x4e321a, px, 0.55, pz)));
+  for (let i = -4; i <= 4; i++) {
+    const archY = 0.82 - (i * i) * 0.028;
+    g.add(makeMesh(new THREE.BoxGeometry(2.3, 0.14, 0.42), 0x7c502b, 0, archY, i * 0.44, true, 0.88));
+  }
+  [-1.08, 1.08].forEach(rx => {
+    g.add(makeMesh(new THREE.BoxGeometry(0.1, 0.12, 3.8), 0x5d3a1a, rx, 1.28, 0));
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, 0.22), new THREE.MeshBasicMaterial({ color:0xFFDD44 }));
+    lamp.position.set(rx, 1.48, -1.7); g.add(lamp); glowLanterns.push(lamp);
+  });
+  g.position.set(x, 0, z); g.rotation.y = 0.12;
+  return g;
+}
+
+function makeCountryBarn(x, z) {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.BoxGeometry(4.4, 2.7, 3.3), 0xa93226, 0, 1.35, 0, true, 0.86));
+  const roof = makeMesh(new THREE.ConeGeometry(3.2, 1.45, 4), 0x5d3a1a, 0, 3.42, 0, true, 0.9);
+  roof.rotation.y = Math.PI / 4; g.add(roof);
+  // White-trimmed barn double door & loft hay window
+  g.add(makeMesh(new THREE.BoxGeometry(1.55, 1.75, 0.14), 0x7c4820, 0, 0.9, 1.66, false, 0.88));
+  g.add(makeMesh(new THREE.BoxGeometry(1.68, 0.12, 0.16), 0xEAECEE, 0, 1.80, 1.66, false));
+  g.add(makeMesh(new THREE.BoxGeometry(0.65, 0.55, 0.14), 0xD4AC0D, 0, 2.25, 1.66, false));
+  // Tall Cylindrical Grain Silo attached beside Barn (سیلووی گەنم)
+  g.add(makeMesh(new THREE.CylinderGeometry(0.95, 1.0, 4.4, 10), 0xd5dbdb, -3.0, 2.2, -0.3, true, 0.65));
+  g.add(makeMesh(new THREE.SphereGeometry(0.96, 8, 6), 0x85929e, -3.0, 4.4, -0.3, true, 0.5));
+  // Barrels & barn yard lantern
+  g.add(makeMesh(new THREE.CylinderGeometry(0.28, 0.30, 0.68, 7), 0x6e421f, 1.45, 0.34, 1.85, true, 0.88));
+  g.add(makeMesh(new THREE.CylinderGeometry(0.24, 0.26, 0.58, 7), 0x8c5527, 2.05, 0.29, 1.75, true, 0.88));
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.24), new THREE.MeshBasicMaterial({ color:0xFFDD44 }));
+  lamp.position.set(1.2, 2.1, 1.78); g.add(lamp); glowLanterns.push(lamp);
+  g.position.set(x, 0, z); g.rotation.y = 0.22;
+  return g;
+}
+
+function makeGrapeArbor(x, z, rot=0) {
+  const g = new THREE.Group();
+  [[-1.3,-1.0],[1.3,-1.0],[-1.3,1.0],[1.3,1.0]].forEach(([px, pz]) =>
+    g.add(makeMesh(new THREE.CylinderGeometry(0.07, 0.09, 2.1, 5), 0x5d3a1a, px, 1.05, pz)));
+  for (let i = -2; i <= 2; i++) g.add(makeMesh(new THREE.BoxGeometry(2.9, 0.08, 0.14), 0x6e421f, 0, 2.12, i * 0.45));
+  for (let i = -2; i <= 2; i++) g.add(makeMesh(new THREE.DodecahedronGeometry(0.55, 0), 0x229954, i * 0.55, 2.25, (i%2)*0.3, true, 0.85));
+  [[-0.8, 0.3],[0.1,-0.2],[0.85,0.25],[-0.3,0.6]].forEach(([gx, gz]) => {
+    const gr = makeMesh(new THREE.ConeGeometry(0.14, 0.32, 5), 0x6C3483, gx, 1.88, gz, false, 0.65);
+    gr.rotation.x = Math.PI; g.add(gr);
+  });
+  g.position.set(x, 0, z); g.rotation.y = rot;
+  return g;
+}
+
+function makeStoneFountain(x, z) {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.CylinderGeometry(1.45, 1.6, 0.48, 8), 0x8f999d, 0, 0.24, 0, true, 0.9));
+  g.add(makeMesh(new THREE.CylinderGeometry(1.2, 1.2, 0.18, 8), 0x29b6f6, 0, 0.42, 0, false, 0.2));
+  g.add(makeMesh(new THREE.CylinderGeometry(0.28, 0.38, 1.05, 7), 0x7f8c8d, 0, 0.72, 0, true, 0.85));
+  g.add(makeMesh(new THREE.CylinderGeometry(0.55, 0.35, 0.18, 8), 0x9aa4a9, 0, 1.24, 0, true, 0.85));
+  const drop = makeMesh(new THREE.SphereGeometry(0.18, 5, 4), 0x81d4fa, 0, 1.46, 0, false, 0.25);
+  g.add(drop); swayMeshes.push(drop);
+  g.position.set(x, getGroundY(x, z, getCity()), z);
+  return g;
+}
+
+function makeParkBench(x, z, rot=0) {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.BoxGeometry(1.45, 0.12, 0.48), 0x8c5527, 0, 0.42, 0, true, 0.88));
+  g.add(makeMesh(new THREE.BoxGeometry(1.45, 0.38, 0.1), 0x7c4820, 0, 0.68, -0.20, true, 0.88));
+  [-0.56, 0.56].forEach(lx => g.add(makeMesh(new THREE.BoxGeometry(0.12, 0.42, 0.42), 0x482c14, lx, 0.21, 0)));
+  g.position.set(x, 0, z); g.rotation.y = rot;
+  return g;
+}
+
+function makeStoneWall(x1, z1, x2, z2) {
+  const steps = Math.max(2, Math.round(Math.hypot(x2 - x1, z2 - z1) / 0.85));
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps, wx = x1 + (x2 - x1) * t, wz = z1 + (z2 - z1) * t;
+    worldGroup.add(makeMesh(new THREE.BoxGeometry(0.86, 0.48 + (i%2)*0.1, 0.42),
+      new THREE.Color().setHSL(0.08, 0.14, 0.42 + (i%3)*0.05), wx, 0.24, wz, false, 0.94));
   }
 }
 
+function makeGoldenCropField(x, z, w, d, col=0xD4AC0D) {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.BoxGeometry(w, 0.1, d), 0x5c3a1e, 0, 0.05, 0, false, 0.95));
+  const rows = Math.max(2, Math.floor(d / 0.85)), cols = Math.max(3, Math.floor(w / 0.75));
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const px = -w/2 + 0.4 + c * (w / cols), pz = -d/2 + 0.45 + r * (d / rows);
+    const stalk = makeMesh(new THREE.CylinderGeometry(0.08, 0.14, 0.72 + ((r+c)%2)*0.18, 5), col, px, 0.42, pz, false, 0.88);
+    g.add(stalk);
+  }
+  g.position.set(x, getGroundY(x, z, getCity()), z);
+  return g;
+}
+
+function makeMarketStall(x, z, rot=0, awningCol=0xc0392b) {
+  const g = new THREE.Group();
+  [[-1.1,-0.6],[1.1,-0.6],[-1.1,0.6],[1.1,0.6]].forEach(([px, pz]) =>
+    g.add(makeMesh(new THREE.CylinderGeometry(0.06, 0.07, 1.9, 5), 0x5d3a1a, px, 0.95, pz)));
+  g.add(makeMesh(new THREE.BoxGeometry(2.35, 0.72, 1.05), 0x8c5527, 0, 0.36, 0, true, 0.9));
+  // Striped awning canopy (سایەقەی ڕەنگاوڕەنگی بازاڕ)
+  for (let i = -2; i <= 2; i++) {
+    const col = i % 2 === 0 ? awningCol : 0xF1C40F;
+    const flap = makeMesh(new THREE.BoxGeometry(0.5, 0.1, 1.55), col, i * 0.5, 1.92, 0.08, true, 0.75);
+    flap.rotation.x = 0.22; g.add(flap);
+  }
+  // Stacked glowing produce crates on market counter
+  [[-0.7, 0xc0392b], [0.0, 0x27ae60], [0.7, 0xF39C12]].forEach(([ox, c]) => {
+    g.add(makeMesh(new THREE.BoxGeometry(0.52, 0.22, 0.52), 0x6e421f, ox, 0.82, 0));
+    g.add(makeMesh(new THREE.SphereGeometry(0.14, 5, 4), c, ox - 0.08, 0.98, 0.05, false, 0.6));
+    g.add(makeMesh(new THREE.SphereGeometry(0.13, 5, 4), c, ox + 0.09, 0.96, -0.06, false, 0.6));
+  });
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.24, 0.2), new THREE.MeshBasicMaterial({ color:0xFFDD44 }));
+  lamp.position.set(1.05, 1.65, 0.58); g.add(lamp); glowLanterns.push(lamp);
+  g.position.set(x, 0, z); g.rotation.y = rot;
+  return g;
+}
+
+function makeDoveTower(x, z) {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.CylinderGeometry(1.1, 1.35, 3.2, 8), 0xa89274, 0, 1.6, 0, true, 0.92));
+  g.add(makeMesh(new THREE.CylinderGeometry(0.85, 1.05, 1.2, 8), 0xba9f7e, 0, 3.8, 0, true, 0.9));
+  g.add(makeMesh(new THREE.ConeGeometry(1.05, 0.95, 8), 0x6e421f, 0, 4.85, 0, true, 0.88));
+  for (let i = 0; i < 4; i++) {
+    const a = (i * Math.PI) / 2;
+    g.add(makeMesh(new THREE.CylinderGeometry(0.04, 0.04, 0.6, 4), 0x4e321a, Math.cos(a)*1.05, 3.3, Math.sin(a)*1.05));
+  }
+  g.position.set(x, getGroundY(x, z, getCity()), z);
+  return g;
+}
+
+function makeStoneArchGate(x, z, rot=0) {
+  const g = new THREE.Group();
+  [-1.1, 1.1].forEach(ox => {
+    g.add(makeMesh(new THREE.BoxGeometry(0.48, 2.3, 0.48), 0x8f887d, ox, 1.15, 0, true, 0.92));
+    const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.25, 0.22), new THREE.MeshBasicMaterial({ color:0xFFDD44 }));
+    lamp.position.set(ox, 2.45, 0); g.add(lamp); glowLanterns.push(lamp);
+  });
+  g.add(makeMesh(new THREE.BoxGeometry(2.8, 0.35, 0.55), 0x6e421f, 0, 2.35, 0, true, 0.9));
+  [-0.7, 0, 0.7].forEach(vx => g.add(makeMesh(new THREE.DodecahedronGeometry(0.32, 0), 0x27ae60, vx, 2.6, 0, false, 0.82)));
+  g.position.set(x, 0, z); g.rotation.y = rot;
+  return g;
+}
+
+function makeRiverBoatAndPier(x, z) {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.BoxGeometry(1.4, 0.14, 2.2), 0x7c502b, -1.0, 0.35, -1.2, true, 0.88));
+  [[-1.6,-2.1],[-0.4,-2.1],[-1.6,-0.3],[-0.4,-0.3]].forEach(([px, pz]) =>
+    g.add(makeMesh(new THREE.CylinderGeometry(0.07, 0.08, 0.9, 5), 0x4e321a, px, 0.25, pz)));
+  const boat = new THREE.Group();
+  boat.add(makeMesh(new THREE.BoxGeometry(1.1, 0.34, 2.3), 0x8c5527, 0, 0.22, 0, true, 0.85));
+  boat.add(makeMesh(new THREE.BoxGeometry(0.85, 0.12, 0.26), 0x5d3a1a, 0, 0.42, 0, false));
+  boat.add(makeMesh(new THREE.CylinderGeometry(0.035, 0.035, 1.8, 4), 0xd4ac0d, 0.52, 0.48, 0));
+  boat.position.set(0.45, 0.05, 0.5); boat.rotation.y = 0.25;
+  swayMeshes.push(boat); g.add(boat);
+  g.position.set(x, getGroundY(x, z, getCity()), z);
+  return g;
+}
+
+function makeRashmalTent(x, z) {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.CylinderGeometry(2.6, 3.2, 1.35, 6), 0x262220, 0, 1.45, 0, true, 0.92));
+  g.add(makeMesh(new THREE.ConeGeometry(3.4, 1.15, 6), 0x1c1917, 0, 2.35, 0, true, 0.94));
+  [-1.6, 0, 1.6].forEach(ox => g.add(makeMesh(new THREE.CylinderGeometry(0.06, 0.08, 2.2, 5), 0x5d3a1a, ox, 1.1, 0.4)));
+  g.add(makeMesh(new THREE.BoxGeometry(3.2, 0.08, 2.4), 0xa93226, 0, 0.06, 0.4, false, 0.8));
+  g.add(makeMesh(new THREE.BoxGeometry(2.2, 0.09, 1.5), 0xd4ac0d, 0, 0.07, 0.4, false, 0.8));
+  const f = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.7, 5), new THREE.MeshBasicMaterial({ color:0xFF6D00 }));
+  f.position.set(0, 0.4, 2.35); g.add(f); flameMeshes.push(f);
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.24), new THREE.MeshBasicMaterial({ color:0xFFDD44 }));
+  lamp.position.set(1.5, 1.4, 1.8); g.add(lamp); glowLanterns.push(lamp);
+  g.position.set(x, getGroundY(x, z, getCity()), z); g.rotation.y = -0.5;
+  return g;
+}
+
+function makeMountainWaterfall(x, z) {
+  const g = new THREE.Group();
+  g.add(makeMesh(new THREE.DodecahedronGeometry(2.4, 0), 0x626a6e, 0, 1.8, -1.2, true, 0.94));
+  g.add(makeMesh(new THREE.DodecahedronGeometry(1.7, 0), 0x737b7f, -1.4, 1.2, -0.8, true, 0.94));
+  g.add(makeMesh(new THREE.DodecahedronGeometry(1.6, 0), 0x737b7f,  1.4, 1.1, -0.8, true, 0.94));
+  const stream = makeMesh(new THREE.BoxGeometry(1.1, 2.8, 0.45), 0x4fc3f7, 0, 1.45, 0.05, false, 0.2);
+  stream.rotation.x = 0.25; g.add(stream);
+  g.add(makeMesh(new THREE.CylinderGeometry(2.2, 2.5, 0.35, 10), 0x7f8c8d, 0, 0.18, 1.5, false, 0.9));
+  g.add(makeMesh(new THREE.CylinderGeometry(1.9, 1.9, 0.14, 10), 0x2692c8, 0, 0.34, 1.5, false, 0.2));
+  const foam = makeMesh(new THREE.SphereGeometry(0.45, 5, 4), 0xe1f5fe, 0, 0.5, 0.5, false, 0.4);
+  g.add(foam); swayMeshes.push(foam);
+  g.position.set(x, getGroundY(x, z, getCity()), z);
+  return g;
+}
+
+function makeTandoorBakery(x, z, rot=0) {
+  const g = new THREE.Group();
+  // Shaded pergola timber posts & awning over traditional Kurdish bread station (تەنوورخانە)
+  [[-1.4,-1.0],[1.4,-1.0],[-1.4,1.0],[1.4,1.0]].forEach(([px, pz]) =>
+    g.add(makeStaticMesh(new THREE.CylinderGeometry(0.07, 0.08, 2.2, 5), 0x5d3a1a, px, 1.1, pz)));
+  g.add(makeStaticMesh(new THREE.BoxGeometry(3.2, 0.14, 2.4), 0x8d6e3f, 0, 2.22, 0));
+  g.add(makeStaticMesh(new THREE.BoxGeometry(3.0, 0.14, 2.2), 0x8f887d, 0, 0.07, 0, 0.95));
+  // Glowing clay Tandoor oven (تەنوور) + warm flame & smoke
+  g.add(makeStaticMesh(new THREE.CylinderGeometry(0.58, 0.78, 1.12, 8), 0x9c4e18, -0.75, 0.62, -0.1, 0.9));
+  g.add(makeStaticMesh(new THREE.CylinderGeometry(0.42, 0.42, 0.12, 8), 0x2c1b0e, -0.75, 1.18, -0.1));
+  const f = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.48, 5), new THREE.MeshBasicMaterial({ color:0xFF7022 }));
+  f.position.set(-0.75, 1.32, -0.1); g.add(f); flameMeshes.push(f);
+  const puff = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), new THREE.MeshStandardMaterial({ color:0xebedef, transparent:true, opacity:0.48, flatShading:true }));
+  puff.position.set(-0.75, 1.9, -0.1); puff.userData.baseY = 1.9; g.add(puff); smokePuffs.push(puff);
+  // Wooden bread-rolling table (تەختەی نان) with dough discs, rolling pin & bread basket
+  g.add(makeStaticMesh(new THREE.BoxGeometry(1.35, 0.12, 0.85), 0x7c502b, 0.65, 0.52, 0.1, 0.88));
+  [-0.5, 0.5].forEach(lx => g.add(makeStaticMesh(new THREE.BoxGeometry(0.1, 0.45, 0.7), 0x5d3a1a, 0.65 + lx, 0.28, 0.1)));
+  g.add(makeStaticMesh(new THREE.CylinderGeometry(0.26, 0.26, 0.04, 8), 0xf8f1e1, 0.45, 0.60, 0.1, 0.8));
+  const pin = makeStaticMesh(new THREE.CylinderGeometry(0.03, 0.03, 0.48, 5), 0x563518, 0.45, 0.63, 0.22);
+  pin.rotation.z = Math.PI / 2; pin.rotation.y = 0.4; g.add(pin);
+  // Basket heaped with warm golden flat Kurdish loaves (نانی تەندوور)
+  g.add(makeStaticMesh(new THREE.CylinderGeometry(0.32, 0.24, 0.22, 7), 0xb88642, 1.05, 0.68, 0.05));
+  for (let i = 0; i < 4; i++) g.add(makeStaticMesh(new THREE.CylinderGeometry(0.24, 0.24, 0.04, 7), 0xd4a046, 1.05 + (i%2)*0.03, 0.78 + i*0.045, 0.05));
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.26, 0.22), new THREE.MeshBasicMaterial({ color:0xFFDD44 }));
+  lamp.position.set(1.25, 1.95, 0.9); g.add(lamp); glowLanterns.push(lamp);
+  g.traverse(obj => { obj.userData.isBakery = true; });
+  g.position.set(x, getGroundY(x, z, getCity()), z); g.rotation.y = rot;
+  return g;
+}
+
+function makeSoccerPitch(cx, cz) {
+  const g = new THREE.Group();
+  // Two-tone mowed emerald soccer turf (١٢×٧.٢ مەتر)
+  for (let i = -3; i <= 3; i++) {
+    g.add(makeMesh(new THREE.BoxGeometry(1.78, 0.08, 7.2), i % 2 === 0 ? 0x26923b : 0x31ad48, i * 1.78, 0.04, 0, false, 0.9));
+  }
+  // White chalk boundary lines, center line, center circle & penalty boxes
+  const ln = (w, d, lx, lz) => g.add(makeMesh(new THREE.BoxGeometry(w, 0.03, d), 0xF8F9F9, lx, 0.085, lz, false, 0.7));
+  ln(12.4, 0.14, 0, -3.55); ln(12.4, 0.14, 0, 3.55);
+  ln(0.14, 7.2, -6.15, 0); ln(0.14, 7.2, 6.15, 0); ln(0.12, 7.2, 0, 0);
+  ln(1.8, 0.12, -5.25, -1.8); ln(1.8, 0.12, -5.25, 1.8); ln(0.12, 3.7, -4.35, 0);
+  ln(1.8, 0.12,  5.25, -1.8); ln(1.8, 0.12,  5.25, 1.8); ln(0.12, 3.7,  4.35, 0);
+  const ring = makeMesh(new THREE.TorusGeometry(1.12, 0.055, 5, 18), 0xF8F9F9, 0, 0.08, 0, false, 0.7);
+  ring.rotation.x = Math.PI / 2; g.add(ring);
+  g.add(makeMesh(new THREE.CylinderGeometry(0.14, 0.14, 0.04, 8), 0xF8F9F9, 0, 0.085, 0, false));
+
+  // Two white Goalposts with nets (دوو گۆڵی تۆپی پێ)
+  [-1, 1].forEach(side => {
+    const gx = side * 5.85, backX = side * 6.65;
+    [-1.35, 1.35].forEach(gz => {
+      g.add(makeMesh(new THREE.CylinderGeometry(0.06, 0.06, 1.55, 6), 0xFFFFFF, gx, 0.78, gz, true, 0.5));
+      g.add(makeMesh(new THREE.CylinderGeometry(0.045, 0.045, 1.4, 5), 0xEAECEE, backX, 0.70, gz, true, 0.5));
+      const topBrace = makeMesh(new THREE.BoxGeometry(0.85, 0.06, 0.06), 0xFFFFFF, gx + side * 0.42, 1.52, gz, false);
+      topBrace.rotation.z = side * -0.15; g.add(topBrace);
+    });
+    const crossbar = makeMesh(new THREE.CylinderGeometry(0.06, 0.06, 2.8, 6), 0xFFFFFF, gx, 1.54, 0, true, 0.5);
+    crossbar.rotation.x = Math.PI / 2; g.add(crossbar);
+    const backBar = makeMesh(new THREE.CylinderGeometry(0.04, 0.04, 2.75, 5), 0xEAECEE, backX, 1.40, 0, false);
+    backBar.rotation.x = Math.PI / 2; g.add(backBar);
+    // Goal nets (back & side mesh)
+    const netMat = new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.42, roughness: 0.6, side: THREE.DoubleSide });
+    const backNet = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 1.4), netMat);
+    backNet.position.set(backX, 0.72, 0); backNet.rotation.y = Math.PI / 2; g.add(backNet);
+    const topNet = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 2.7), netMat);
+    topNet.position.set(gx + side * 0.42, 1.48, 0); topNet.rotation.x = Math.PI / 2; g.add(topNet);
+    [-1.35, 1.35].forEach(gz => {
+      const sNet = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.45), netMat);
+      sNet.position.set(gx + side * 0.42, 0.72, gz); g.add(sNet);
+    });
+    // Team pennant corner flags & floodlight posts
+    const colFlag = side < 0 ? 0x2471A3 : 0xC0392B;
+    [-3.55, 3.55].forEach((fz, fi) => {
+      g.add(makeMesh(new THREE.CylinderGeometry(0.04, 0.05, 2.1, 5), 0x3b2d22, side * 6.3, 1.05, fz));
+      const fl = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.28, 0.26), new THREE.MeshBasicMaterial({ color:0xFFF59D }));
+      fl.position.set(side * 6.3, 2.18, fz); g.add(fl); glowLanterns.push(fl);
+      if (fi === 0) g.add(makeMesh(new THREE.BoxGeometry(0.45, 0.26, 0.04), colFlag, side * 6.1, 1.4, fz - 0.35, false));
+    });
+  });
+
+  // Spectator wooden benches on north touchline
+  [-2.6, 2.6].forEach(bx => {
+    const b = makeParkBench(bx, -4.35, 0); b.position.y = 0; g.add(b);
+  });
+
+  g.traverse(obj => { obj.userData.isPitch = true; });
+  g.position.set(cx, 0, cz);
+  return g;
+}
+
+function makeDirtRoadStrip(x, z, w, d, rot=0, col=0xc2a36b) {
+  const m = makeMesh(new THREE.BoxGeometry(w, 0.14, d), col, x, getGroundY(x, z, getCity()) + 0.05, z, false, 0.96);
+  m.rotation.y = rot; worldGroup.add(m);
+}
+
 function buildDecorations() {
-  [[-8.5,12.5],[8.5,12.5],[0,12.5]].forEach(([x,z]) => {
+  const fHalf = ((state.farmSize || 3) * 3.19 + 1.1) / 2 + 0.5;
+  const outsideFarm = (x, z) => Math.abs(x) > fHalf || Math.abs(z) > fHalf;
+
+  // Grounded village dirt roads, stone house courtyard patios & orchard paths
+  makeDirtRoadStrip(15.8, -0.5, 11.2, 14.0, 0, 0xb8a384); // East village stone patio
+  makeDirtRoadStrip(23.5, -5.0, 7.0, 7.5, -0.35, 0xb5a080); // East House 3 courtyard
+  makeDirtRoadStrip(14.8, 22.8, 6.2, 5.5, -0.32, 0xbba685); // South River Cottage patio
+  makeDirtRoadStrip(-29.5, 30.8, 9.8, 8.2, 0.25, 0xb8a384); // South-West Hamlet Stone Plaza
+  makeDirtRoadStrip(-11.2, 7.2, 9.2, 1.5, -0.32);         // Workshop to Canal road
+  makeDirtRoadStrip(-15.5, 1.5, 1.6, 7.5, -0.2);          // Barn to Workshop road
+  makeDirtRoadStrip(-2.0, 12.6, 13.5, 1.4, -0.25);        // South promenade
+  makeDirtRoadStrip(0.2, 18.8, 1.6, 7.6, 0.12);           // Bridge south avenue cleanly up to pitch north path
+  makeDirtRoadStrip(-21.0, 28.5, 17.5, 1.5, -0.22);       // Soccer pitch west road to SW Hamlet
+  makeDirtRoadStrip(-34.0, 25.0, 1.5, 14.5, 0.45);        // SW Hamlet to Mill Cottage road
+  makeDirtRoadStrip(-5.9, -6.2, 1.5, 4.6, 0);             // North well lane
+  makeDirtRoadStrip(-8.2, -6.5, 5.2, 1.4, -0.45);         // Well to Harvest Wagon lane
+  makeDirtRoadStrip(9.5, -3.4, 7.6, 1.5, 0);              // Farm east gate to Courtyard
+  makeDirtRoadStrip(-4.2, -16.8, 1.5, 16.0, 0.15);        // Trail to Mountain Waterfall
+  makeDirtRoadStrip(21.5, -11.5, 1.5, 14.5, -0.58);       // Trail to East Rashmal Tent
+
+  // Low rustic Kurdish dry-stone garden walls (دیواری بەردین)
+  makeStoneWall(19.6, -10.5, 19.6, -2.5);
+  makeStoneWall(-19.8, -11.5, -19.8, -4.5);
+  makeStoneWall(5.5, 16.5, 13.5, 18.8);
+  makeStoneWall(-17.5, 16.8, -10.5, 18.0);
+  makeStoneWall(-12.5, 31.4, 0.5, 31.4);
+  makeStoneWall(4.5, 29.2, 15.0, 27.6);
+
+  // Two-Goal Village Soccer Pitch (ساحەی دوو گۆڵی) across the South Arched Bridge!
+  worldGroup.add(makeSoccerPitch(-6.0, 26.5));
+  makeDirtRoadStrip(-3.0, 21.8, 6.2, 1.4, 0.32); // Path from bridge directly to pitch entrance!
+
+  // 4 Authentic Kurdish Bread Baking Tandoor Stations (تەنوورخانە و نان کردن)
+  worldGroup.add(makeTandoorBakery(12.8, 3.8, -0.4));
+  worldGroup.add(makeTandoorBakery(-13.8, 9.2, 0.5));
+  worldGroup.add(makeTandoorBakery(17.2, 25.0, -0.8));
+  worldGroup.add(makeTandoorBakery(-25.8, 30.2, 0.35));
+
+  // Hero hillside destinations beyond ±18 + SW Hamlet Barn/Stall/Tent + Mountain Waterfall
+  worldGroup.add(makeRashmalTent(27.5, -17.5));
+  worldGroup.add(makeRashmalTent(-36.5, -24.5));
+  worldGroup.add(makeMountainWaterfall(-2.5, -28.5));
+  worldGroup.add(makeKepirGazebo(23.5, 16.5));
+  worldGroup.add(makeCountryBarn(-17.8, -0.6));
+  worldGroup.add(makeCountryBarn(-37.5, 32.5));
+  worldGroup.add(makeDoveTower(-20.2, -5.8));
+  worldGroup.add(makeMarketStall(12.6, -7.2, 0.2, 0xc0392b));
+  worldGroup.add(makeMarketStall(18.2, 2.8, -0.6, 0x1e8449));
+  worldGroup.add(makeMarketStall(-24.5, 1.5, 0.8, 0x2471A3));
+  worldGroup.add(makeMarketStall(-32.2, 28.8, 0.25, 0xD35400));
+  worldGroup.add(makeStoneArchGate(0.2, 14.8, 0.12));
+  worldGroup.add(makeStoneArchGate(8.8, -3.4, Math.PI / 2));
+  worldGroup.add(makeRiverBoatAndPier(5.4, 17.6));
+  worldGroup.add(makeGrapeArbor(-10.2, -14.2, 0.1));
+  worldGroup.add(makeGrapeArbor(15.5, -12.6, -0.25));
+  worldGroup.add(makeGrapeArbor(-14.6, 11.4, 0.35));
+  worldGroup.add(makeGrapeArbor(-16.2, 22.0, -0.15));
+  worldGroup.add(makeStoneFountain(-6.2, 14.0));
+  worldGroup.add(makeParkBench(-2.6, 13.2, 0.4));
+  worldGroup.add(makeParkBench(2.4, 14.4, -0.2));
+  worldGroup.add(makeParkBench(3.8, 21.8, -0.3));
+  worldGroup.add(makeParkBench(-2.5, -24.5, 0));
+
+  // 24 Lush Terraced Wheat, Barley, Saffron, Canola & Clover Fields spanning the entire valley
+  [
+    [-18.8, 28.4, 5.2, 3.4, 0xD4AC0D], [-23.8, 22.0, 4.8, 3.4, 0xC6972C],
+    [  4.8, 29.6, 5.0, 3.2, 0xF4D03F], [  5.5, 24.4, 4.8, 3.0, 0xE59866],
+    [-17.2, 22.2, 4.4, 2.8, 0xD4AC0D], [21.5, 22.5, 4.5, 3.2, 0x58B154],
+    [19.6,-11.5, 4.4, 3.2, 0x58B154], [26.8,-13.0, 4.8, 3.4, 0xD4AC0D],
+    [27.5,  1.2, 4.6, 3.6, 0xF4D03F], [26.5, 13.0, 4.8, 3.4, 0xE59866],
+    [-21.8, 5.8, 4.2, 3.2, 0xD4AC0D], [-24.5,-1.5, 4.2, 3.2, 0x58B154],
+    [-28.5,12.5, 4.8, 3.4, 0xC6972C], [-7.5,-21.5, 5.0, 3.4, 0xD4AC0D],
+    [ 6.5,-21.8, 5.0, 3.4, 0x58B154], [14.0,-20.5, 4.6, 3.2, 0xF4D03F],
+    [-11.0, 34.5, 5.4, 3.6, 0xE59866], [ 2.0, 34.5, 5.2, 3.4, 0xD4AC0D],
+    [13.0, 31.5, 5.0, 3.4, 0x58B154], [-25.0,-22.0, 4.6, 3.2, 0xD4AC0D],
+    [-34.0, -3.0, 4.8, 3.6, 0xF4D03F], [33.5, -5.0, 4.8, 3.4, 0xD4AC0D],
+    [32.0,  9.0, 4.6, 3.4, 0x58B154], [21.0,-24.5, 4.6, 3.2, 0xE59866],
+    [-42.0, 27.5, 5.2, 3.6, 0xD4AC0D], [-30.0, 39.5, 5.4, 3.6, 0xF4D03F],
+    [-21.0, 37.5, 5.0, 3.4, 0x58B154], [-41.0,-18.0, 5.0, 3.4, 0xC6972C],
+    [-33.0,-32.5, 5.2, 3.4, 0xE59866], [-43.0,  2.5, 4.8, 3.6, 0xD4AC0D],
+    [ 38.0,-22.0, 5.0, 3.4, 0x58B154], [ 28.0,-33.5, 4.8, 3.4, 0xF4D03F],
+    [ 42.0,  4.0, 4.8, 3.6, 0xD4AC0D], [ 32.0, 29.0, 5.2, 3.4, 0xE59866],
+    [ 24.0, 37.5, 5.0, 3.4, 0xD4AC0D], [ 40.0, 12.0, 4.6, 3.4, 0x58B154],
+  ].forEach(([fx, fz, fw, fd, col]) => worldGroup.add(makeGoldenCropField(fx, fz, fw, fd, col)));
+
+  // Yard Lantern Posts lighting pathways at evening & night
+  [[-15.2, 1.8], [-4.5, -8.2], [-7.6, 13.4], [11.6, -4.4], [16.5, 9.6]].forEach(([lx, lz]) => {
+    worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.06, 0.08, 1.85, 5), 0x3b2d22, lx, 0.92, lz));
+    const b = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.30, 0.26), new THREE.MeshBasicMaterial({ color:0xFFDD44 }));
+    b.position.set(lx, 1.92, lz); worldGroup.add(b); glowLanterns.push(b);
+  });
+
+  // Straw bales & tall conical village haystacks (کای گەنم)
+  [[-8.5,12.5],[8.5,12.5],[0,12.5],[-12.4,11.6],[-14.2,-2.4]].forEach(([x,z]) => {
     const h = makeMesh(new THREE.CylinderGeometry(0.6, 0.6, 0.8, 8), 0xC6972C, x, 0.4, z, true, 0.92);
     h.rotation.x = Math.PI/2; worldGroup.add(h);
   });
-  // Clay amphorae (گۆزە) near the stone house
-  [[14.2, -3.8], [14.7, -4.4]].forEach(([x, z]) => {
-    worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.18, 0.26, 0.55, 7), 0xa85828, x, 0.28, z, true, 0.8));
+  [[16.8,11.8],[-18.2,4.2]].forEach(([x, z]) => {
+    worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.85, 1.0, 0.75, 8), 0xc89d32, x, 0.38, z, true, 0.92));
+    worldGroup.add(makeMesh(new THREE.ConeGeometry(1.05, 1.35, 8), 0xd4ac0d, x, 1.42, z, true, 0.9));
   });
+
+  // Clay amphorae (گۆزە) & stacked firewood around houses & workshop
+  [[14.2,-3.8],[14.7,-4.4],[19.4,5.4],[20.0,6.0],[-12.8,7.8],[-15.2,3.4]].forEach(([x, z]) =>
+    worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.18, 0.26, 0.55, 7), 0xa85828, x, 0.28, z, true, 0.8)));
+  [[18.8,-3.5],[-17.2,5.0]].forEach(([fx, fz]) => {
+    for (let i = 0; i < 3; i++) {
+      const log = makeMesh(new THREE.CylinderGeometry(0.14, 0.14, 0.95, 6), 0x5d3a1a, fx, 0.14, fz + i * 0.30, true, 0.92);
+      log.rotation.z = Math.PI / 2; worldGroup.add(log);
+    }
+    for (let i = 0; i < 2; i++) {
+      const log = makeMesh(new THREE.CylinderGeometry(0.13, 0.13, 0.92, 6), 0x6e421f, fx, 0.36, fz + 0.15 + i * 0.30, true, 0.92);
+      log.rotation.z = Math.PI / 2; worldGroup.add(log);
+    }
+  });
+
+  // North wooden pasture fence & animal yard pasture fence + chicken coop & trough
   for (let i = -5; i <= 5; i++) {
     worldGroup.add(makeMesh(new THREE.BoxGeometry(0.15, 1.2, 0.15), 0x6e421f, i*2, 0.6, -10.5));
     if (i < 5) worldGroup.add(makeMesh(new THREE.BoxGeometry(2, 0.1, 0.1), 0x6e421f, i*2 + 1, 0.9, -10.5));
   }
+  for (let i = 0; i <= 3; i++) {
+    worldGroup.add(makeMesh(new THREE.BoxGeometry(0.14, 1.0, 0.14), 0x6e421f, 7.4 + i*2.2, 0.5, 13.0));
+    if (i < 3) worldGroup.add(makeMesh(new THREE.BoxGeometry(2.2, 0.1, 0.1), 0x6e421f, 8.5 + i*2.2, 0.78, 13.0));
+  }
+  worldGroup.add(makeChickenCoop(13.8, 11.8));
+  const trough = new THREE.Group();
+  trough.add(makeMesh(new THREE.BoxGeometry(1.6, 0.34, 0.62), 0x6e421f, 0, 0.17, 0));
+  trough.add(makeMesh(new THREE.BoxGeometry(1.42, 0.1, 0.44), 0x29b6f6, 0, 0.32, 0, false, 0.25));
+  trough.position.set(10.2, 0, 12.1); worldGroup.add(trough);
+
+  // Beehives
   [[13.5,6.8],[13.5,8.0],[13.5,9.2]].forEach(([x,z]) => {
     worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.32, 0.4, 0.65, 6), 0xD4AC0D, x, 0.32, z, true, 0.85));
     worldGroup.add(makeMesh(new THREE.ConeGeometry(0.45, 0.25, 6), 0x6e421f, x, 0.75, z));
   });
+
+  // Roofed stone water well (بانی بیری ئاو) at (-6, -8.5)
   worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.95, 1.0, 0.55, 8), 0x7b7872, -6, 0.27, -8.5));
   const wellRim = makeMesh(new THREE.TorusGeometry(0.85, 0.1, 6, 10), 0x5c5a55, -6, 0.55, -8.5);
   wellRim.rotation.x = Math.PI / 2; worldGroup.add(wellRim);
+  [-0.92, 0.92].forEach(ox => worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.07, 0.08, 1.9, 5), 0x5d3a1a, -6 + ox, 1.15, -8.5)));
+  const wellRoof = makeMesh(new THREE.ConeGeometry(1.45, 0.85, 4), 0x7c4820, -6, 2.38, -8.5);
+  wellRoof.rotation.y = Math.PI / 4; worldGroup.add(wellRoof);
+  const axle = makeMesh(new THREE.CylinderGeometry(0.04, 0.04, 1.9, 5), 0x4e321a, -6, 1.65, -8.5);
+  axle.rotation.z = Math.PI / 2; worldGroup.add(axle);
+  worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.02, 0.02, 0.9, 4), 0xd4b882, -6, 1.2, -8.5, false));
+  worldGroup.add(makeMesh(new THREE.CylinderGeometry(0.18, 0.14, 0.26, 6), 0x8c5527, -6, 0.68, -8.5));
+
+  // Cozy Kepir tea gazebo, harvest wagon, raised vegetable beds & scenic wooden river bridge
+  worldGroup.add(makeKepirGazebo(15.2, 1.4));
+  worldGroup.add(makeHarvestCart(-10.2, -4.6));
+  worldGroup.add(makeVegetablePatch(-10.5, -9.8));
+  worldGroup.add(makeVegetablePatch(9.8, -6.4));
+  worldGroup.add(makeRiverBridge(0.2, 17.4));
+
+  // Stepping stone pathways linking farm -> houses, workshop, well & river bridge
+  const rawPaths = [
+    [6.0,-3.2],[7.2,-3.3],[8.4,-3.4],[9.6,-3.4],[11.0,-3.5],[12.5,-3.6],[14.0,-3.6],
+    [-6.0,6.4],[-7.2,7.0],[-8.4,7.6],[-9.4,8.0],[-11.6,8.2],[-12.8,7.6],[-13.8,6.9],
+    [-5.8,-5.5],[-5.9,-6.4],[-6.0,-7.3],[-0.8,12.2],[-0.5,13.4],[-0.2,14.6],[0.1,20.2],[0.3,21.4],
+  ];
+  makePathStones(rawPaths.filter(([px, pz]) => outsideFarm(px, pz)));
+
+  // Lush blooming wildflower & sunflower clusters carpeting EVERY open meadow
+  const flowerSpots = [
+    [-6.2,-1.2],[-6.2,2.8],[6.5,-2.2],[6.2,3.2],[-7.4,9.8],[-13.8,0.6],
+    [-16.2,8.8],[12.2,-6.8],[18.4,0.2],[18.0,10.6],[5.6,13.8],[-4.0,13.6],
+    [-16.5,-5.8],[2.4,21.6],[-5.5,21.2],[8.2,22.4],[-13.5,22.8],[15.2,23.0],
+    [-20.5,8.2],[21.5,-1.5],[-6.8,-3.4],[-7.2,5.6],[6.4,5.4],[6.8,-7.4],
+    [16.0,-9.5],[15.8,8.5],[20.8,13.8],[-1.2,-6.8],[1.6,-7.2],[2.6,6.4],
+    [-3.2,6.4],[-9.5,14.6],[9.8,14.8],[-18.0,11.2],[23.5,2.5],[-20.5,-12.5],
+    [-12.2,-12.2],[2.5,-14.8],[-2.5,-14.8],[7.5,-14.2],[-16.8,20.2],[19.5,19.8],
+    [-25.5,15.5],[24.5,-9.5],[-25.0,-4.5],[25.5,6.8],[-11.0,15.5],[12.5,15.8],
+    [-2.5,16.2],[3.0,16.4],[-8.5,19.8],[8.5,19.5],[15.5,-15.5],[-14.5,-16.5],
+    [0.5,-17.5],[21.2,-2.2],[-21.2,-15.5],[-23.2,3.2],[22.0,16.2],[-19.2,17.2],
+    [-6.0,9.0],[6.2,9.0],[-5.8,-1.8],[5.8,-0.8],[10.8,-9.2],[-13.2,-7.2],
+    [-3.8,-8.8],[3.8,-8.8],[1.8,9.8],[-1.8,9.8],[13.8,14.8],[-13.5,20.5],
+  ];
+  // Extra hillside wildflower beds & 380 lush grass tufts carpeting 88x88 valley
+  const extraFlowers = [];
+  for (let i = 0; i < 120; i++) {
+    const ang = i * 2.17 + 0.3, rad = 16 + Math.sqrt(i / 120) * 36;
+    const fx = Number((Math.cos(ang) * rad).toFixed(1)), fz = Number((Math.sin(ang) * rad).toFixed(1));
+    if (outsideFarm(fx, fz) && outsidePitch(fx, fz) && Math.abs(fz - 18.5) > 2.6) extraFlowers.push([fx, fz]);
+  }
+  [...flowerSpots, ...extraFlowers].forEach(([fx, fz], i) => { if (outsideFarm(fx, fz) && outsidePitch(fx, fz)) worldGroup.add(makeFlowerCluster(fx, fz, i)); });
+
+  // Dense fast shared-material grass tufts covering ALL [-50..+50] corners evenly!
+  const cRef = getCity(), gGeo = new THREE.ConeGeometry(0.18, 0.32, 4), gCols = [0x4ca64c, 0x5cb85c, 0x3d8b3d];
+  for (let i = 0; i < 820; i++) {
+    const gx = -50 + ((i * 73) % 100), gz = -48 + ((i * 47) % 98);
+    if (!outsideFarm(gx, gz) || !outsidePitch(gx, gz) || Math.abs(gz - 18.5) < 2.6) continue;
+    if ((gx > 10 && gx < 22 && gz > -8 && gz < 7) || (gx > -35 && gx < -24 && gz > 27 && gz < 36)) continue;
+    const tuft = makeStaticMesh(gGeo, gCols[i % 3], gx, getGroundY(gx, gz, cRef) + 0.14, gz, 0.92);
+    tuft.rotation.y = i * 0.7; worldGroup.add(tuft);
+  }
 }
 
 function buildPlayerDecorations() { (state.decorations || []).forEach(dec => worldGroup.add(createDecorMesh(dec.id, dec.x, dec.z))); }
@@ -1763,21 +2540,59 @@ function buildVillagers() {
       cfg:{ gender:'female', role:'adult', dressColor:0xD4AC0D, jacketColor:0x148F77, sashColor:0xC0392B, scarfColor:0xEC407A, scale:0.96, prop:'basket' } },
     { nameKu:'خاتوو گوڵاڵە', sx:15.2, sz:4.2, ex:16.8, ez:6.4, spd:0.26, playMode:'patrol', tipKey:'neighbor',
       cfg:{ gender:'female', role:'adult', dressColor:0x117A65, jacketColor:0x6A1B9A, sashColor:0xF1C40F, scarfColor:0xF48FB1, scale:0.96, prop:'flowers' } },
+    { nameKu:'مەحموود', sx:12.0, sz:-6.0, ex:13.4, ez:-6.0, spd:0.22, playMode:'patrol', tipKey:'merchant',
+      cfg:{ gender:'male', role:'adult', jacketColor:0xB9770E, sashColor:0x922B21, scarfColor:0xF8F9F9, scale:0.98, prop:'basket' } },
+    { nameKu:'خاتوو سۆزان', sx:17.2, sz:2.2, ex:18.2, ez:3.8, spd:0.24, playMode:'patrol', tipKey:'weaver',
+      cfg:{ gender:'female', role:'adult', dressColor:0x922B21, jacketColor:0x1E8449, sashColor:0xFFD700, scarfColor:0xF7DC6F, scale:0.96, prop:'basket' } },
+    { nameKu:'باوکی هەڵۆ', sx:15.0, sz:1.6, ex:15.0, ez:1.6, spd:0, playMode:'patrol', tipKey:'teaHost',
+      cfg:{ gender:'male', role:'elder', jacketColor:0x4A235A, sashColor:0xF39C12, scarfColor:0xEAECEE, scale:0.98 } },
+    { nameKu:'خاتوو شنە', sx:-15.6, sz:1.8, ex:-13.2, ez:-1.8, spd:0.29, playMode:'patrol', tipKey:'barnKeeper',
+      cfg:{ gender:'female', role:'adult', dressColor:0x2E86C1, jacketColor:0xD35400, sashColor:0xF4D03F, scarfColor:0xEC7063, scale:0.97, prop:'pitcher' } },
+    { nameKu:'کاک ڕێبوار', sx:25.2, sz:-15.2, ex:26.8, ez:-14.0, spd:0.25, playMode:'patrol', tipKey:'nomad',
+      cfg:{ gender:'male', role:'adult', jacketColor:0x4E342E, sashColor:0xD4AC0D, scarfColor:0xEAECEE, scale:0.99, prop:'crook' } },
+    { nameKu:'ئاڤان', sx:-1.5, sz:-24.5, ex:-3.8, ez:-24.2, spd:0.26, playMode:'patrol', tipKey:'waterfall',
+      cfg:{ gender:'female', role:'adult', dressColor:0x0E6251, jacketColor:0x922B21, sashColor:0xF1C40F, scarfColor:0xF7DC6F, scale:0.96, prop:'flowers' } },
+    { nameKu:'مام ئومێد', sx:-26.5, sz:11.8, ex:-25.0, ez:13.6, spd:0.22, playMode:'patrol', tipKey:'miller',
+      cfg:{ gender:'male', role:'elder', jacketColor:0x626567, sashColor:0xB7950B, scarfColor:0xF8F9F9, scale:0.98, prop:'cane' } },
+    { nameKu:'خاتوو بەهار', sx:21.5, sz:16.8, ex:23.0, ez:18.2, spd:0.24, playMode:'patrol', tipKey:'gardenAunt',
+      cfg:{ gender:'female', role:'adult', dressColor:0xAF7AC5, jacketColor:0x117A65, sashColor:0xF1C40F, scarfColor:0xF5B7B1, scale:0.96, prop:'basket' } },
 
-    // Playing Kurdish Children! (Chase tag, Ball kick game, Tree Swing)
+    // Animated Kurdish Women Baking Bread at the 4 Village Tandoors (نان کردن)
+    { nameKu:'خاتوو شیرین', playMode:'baking', sx:12.6, sz:4.7, rot:0.35, tipKey:'bakerWoman',
+      cfg:{ gender:'female', role:'adult', dressColor:0xC0392B, jacketColor:0x148F77, sashColor:0xF1C40F, scarfColor:0xFFFFFF, scale:0.96 } },
+    { nameKu:'خاتوو ناسکە', playMode:'baking', sx:-13.6, sz:10.1, rot:-0.45, tipKey:'bake',
+      cfg:{ gender:'female', role:'adult', dressColor:0x1F618D, jacketColor:0xD35400, sashColor:0xFFD700, scarfColor:0xF48FB1, scale:0.96 } },
+    { nameKu:'خاتوو لاڤە', playMode:'baking', sx:17.0, sz:25.9, rot:0.65, tipKey:'bakerWoman',
+      cfg:{ gender:'female', role:'adult', dressColor:0x8E44AD, jacketColor:0xF39C12, sashColor:0xFFD700, scarfColor:0xEAECEE, scale:0.95 } },
+    { nameKu:'خاتوو ڕوناک', playMode:'baking', sx:-25.6, sz:31.1, rot:-0.30, tipKey:'bake',
+      cfg:{ gender:'female', role:'adult', dressColor:0x117A65, jacketColor:0x922B21, sashColor:0xF1C40F, scarfColor:0xF7DC6F, scale:0.96 } },
+
+    // Playing Kurdish Children! (2v2 Two-Goal Soccer Match on Pitch, Chase tag, Fountain & Swing!)
     { nameKu:'نارین', playMode:'chase', cx:4.0, cz:10.3, rx:1.95, rz:1.15, spd:1.55, phase:0, tipKey:'girl',
       cfg:{ gender:'female', role:'child', dressColor:0xD81B60, jacketColor:0xF39C12, sashColor:0xFFD700, scarfColor:0xFF80AB, scale:0.70, prop:'flowers' } },
     { nameKu:'لانا', playMode:'chase', cx:4.0, cz:10.3, rx:1.95, rz:1.15, spd:1.55, phase:-1.75, tipKey:'kidChase',
       cfg:{ gender:'female', role:'child', dressColor:0x17A589, jacketColor:0x8E44AD, sashColor:0xF4D03F, scarfColor:0xF1948A, scale:0.69 } },
-    { nameKu:'کوردۆ', playMode:'ball', sx:-0.8, sz:10.4, ex:-5.2, ez:10.2, ballSide:1, spd:1.6, tipKey:'child',
-      cfg:{ gender:'male', role:'child', jacketColor:0x2471A3, sashColor:0xF39C12, scarfColor:0xFFFFFF, scale:0.68 } },
-    { nameKu:'ئاریان', playMode:'ball', sx:-5.2, sz:10.2, ex:-0.8, ez:10.4, ballSide:-1, spd:1.6, tipKey:'kidBall',
-      cfg:{ gender:'male', role:'child', jacketColor:0xC0392B, sashColor:0xF1C40F, scarfColor:0xEAECEE, scale:0.69 } },
+    { nameKu:'کوردۆ', playMode:'soccer', hx:-8.4, hz:25.2, followX:0.55, followZ:0.45, ph:0, tipKey:'child',
+      cfg:{ gender:'male', role:'child', jacketColor:0x2471A3, sashColor:0xF39C12, scarfColor:0xFFFFFF, scale:0.70 } },
+    { nameKu:'شوان', playMode:'soccer', hx:-10.6, hz:26.8, followX:0.25, followZ:0.55, ph:1.4, tipKey:'kidBlue',
+      cfg:{ gender:'male', role:'child', jacketColor:0x1B4F72, sashColor:0xF1C40F, scarfColor:0xEAECEE, scale:0.69 } },
+    { nameKu:'ئاریان', playMode:'soccer', hx:-3.6, hz:27.6, followX:0.55, followZ:0.45, ph:2.5, tipKey:'kidBall',
+      cfg:{ gender:'male', role:'child', jacketColor:0xC0392B, sashColor:0xF1C40F, scarfColor:0xEAECEE, scale:0.70 } },
+    { nameKu:'کارزان', playMode:'soccer', hx:-1.4, hz:26.2, followX:0.25, followZ:0.55, ph:4.1, tipKey:'kidRed',
+      cfg:{ gender:'male', role:'child', jacketColor:0x922B21, sashColor:0xF39C12, scarfColor:0xFFFFFF, scale:0.69 } },
+    { nameKu:'سارا', playMode:'chase', cx:-6.2, cz:14.0, rx:2.1, rz:1.9, spd:1.4, phase:0.6, tipKey:'kidFountain',
+      cfg:{ gender:'female', role:'child', dressColor:0x8E44AD, jacketColor:0xF1C40F, sashColor:0xE91E63, scarfColor:0xF8F9F9, scale:0.68, prop:'flowers' } },
+    { nameKu:'ڕێبین', sx:2.8, sz:15.4, ex:4.2, ez:20.8, spd:0.45, playMode:'patrol', tipKey:'kidBoat',
+      cfg:{ gender:'male', role:'child', jacketColor:0x16A085, sashColor:0xE74C3C, scarfColor:0xF1C40F, scale:0.68 } },
+    { nameKu:'دیار', playMode:'chase', cx:4.2, cz:26.8, rx:2.0, rz:1.5, spd:1.45, phase:0, tipKey:'kidKite',
+      cfg:{ gender:'male', role:'child', jacketColor:0x2980B9, sashColor:0xE74C3C, scarfColor:0xF8F9F9, scale:0.68 } },
+    { nameKu:'هێلین', playMode:'chase', cx:4.2, cz:26.8, rx:2.0, rz:1.5, spd:1.45, phase:-1.9, tipKey:'kidFlower',
+      cfg:{ gender:'female', role:'child', dressColor:0xE67E22, jacketColor:0x9B59B6, sashColor:0xFFD700, scarfColor:0xF48FB1, scale:0.68, prop:'flowers' } },
     { nameKu:'دڵخۆش', playMode:'swing', sx:10.4, sz:-1.2, spd:2.35, tipKey:'kidSwing',
       cfg:{ gender:'female', role:'child', dressColor:0xF39C12, jacketColor:0xB03A2E, sashColor:0xFFD700, scarfColor:0xF48FB1, scale:0.68 } },
   ];
 
-  buildPlayBall(-3.0, 10.3);
+  buildPlayBall(-6.0, 26.5);
 
   folk.forEach((n, idx) => {
     const mesh = createKurdishPerson(n.cfg);
@@ -2039,7 +2854,7 @@ function onCanvasWheel(e) { e.preventDefault(); zoomCam(e.deltaY < 0 ? 0.1 : -0.
 const ACTION_NAMES = {
   plow:'کێڵان', plant:'چاندن', water:'ئاودان', drip:'دریپ',
   compost:'کۆمپۆست', organic:'چارەسەری سروشتی', harvest:'دروێنە',
-  feed:'خواردن', tree:'دار چاندن', chemical:'کیمیایی', burn:'سووتاندن'
+  feed:'خواردن', tree:'دار چاندن', bake:'نان کردن', chemical:'کیمیایی', burn:'سووتاندن'
 };
 
 function setAction(action) {
@@ -2072,9 +2887,28 @@ function getTargetPlots(centerPlot) {
   return sameRow;
 }
 
+function doAction_BakeBread() {
+  const grain = (state.inventory.crops.wheat || 0) > 0 ? 'wheat' : ((state.inventory.crops.barley || 0) > 0 ? 'barley' : null);
+  if (!grain) {
+    showTip('🌾 بۆ نان کردن پێویستت بە گەنم یان جۆ هەیە — لە کێڵگە بچێنە یان لە بازاڕ بیکڕە!');
+    showNotification('🌾 گەنم یان جۆت نییە بۆ نان کردن!');
+    return;
+  }
+  state.inventory.crops[grain]--;
+  state.inventory.artisan.bread = (state.inventory.artisan.bread || 0) + 2;
+  state.coins += 10; state.stats.earned += 10; state.stats.crafted = (state.stats.crafted || 0) + 2;
+  scoreChange('env', +2);
+  playActionEffect(farmerGroup.position.x, farmerGroup.position.z, 0xFF7022);
+  showTip(TIPS.bake);
+  showNotification('🫓 ٢ نانی گەرمی تەندوور برژێنرا! (+10 🪙)');
+  playChime(); starBurst();
+  updateInventoryDisplay(); updateHUD(); saveGame();
+}
+
 function doCurrentAction() {
   if (!state.currentAction) { showNotification('کارێک هەڵبژێرە!'); return; }
   if (state.currentAction === 'feed') { doFeedNearest(); return; }
+  if (state.currentAction === 'bake') { doAction_BakeBread(); return; }
   if (state.currentAction === 'tree') { doPlantTree(farmerGroup.position.x, farmerGroup.position.z - 1.5); return; }
   const plot = findNearestPlot();
   if (!plot) { showNotification('بچۆ نزیک کێڵگەکە!'); return; }
@@ -2423,6 +3257,10 @@ function updateInventoryDisplay() {
   const city = getCity(), rows = [];
   city.crops.forEach(cid => { const c = CROPS[cid]; rows.push(`<div class="inv-row"><span>🌱 تۆی ${c.nameKu}</span><span>${state.inventory.seeds[cid] || 0}</span></div>`); });
   city.crops.forEach(cid => { const c = CROPS[cid]; rows.push(`<div class="inv-row"><span>${c.emoji} ${c.nameKu}</span><span>${state.inventory.crops[cid] || 0}</span></div>`); });
+  const grainCount = (state.inventory.crops.wheat || 0) + (state.inventory.crops.barley || 0);
+  if (grainCount > 0 || (state.inventory.artisan.bread || 0) > 0) {
+    rows.push(`<div class="inv-row"><span>🌾 گەنم · 🫓 نان</span><span>${grainCount} / ${state.inventory.artisan.bread || 0}</span></div>`);
+  }
   const artTotal = Object.values(state.inventory.artisan || {}).reduce((a,b) => a+b, 0);
   rows.push(`<div class="inv-row"><span>🫙 بەرهەمی کارگە</span><span>${artTotal}</span></div>`);
   rows.push(`<div class="inv-row"><span>🌿 کۆمپۆست / نەمام</span><span>${state.inventory.compost} / ${state.inventory.saplings}</span></div>`);
@@ -2790,8 +3628,8 @@ function moveRelative(upDown, leftRight, dist) {
   const vx = fwdX * upDown + rgtX * leftRight, vz = fwdZ * upDown + rgtZ * leftRight;
   const len = Math.hypot(vx, vz);
   if (len > 0) {
-    farmerGroup.position.x = Math.max(-18, Math.min(18, farmerGroup.position.x + (vx/len)*dist));
-    farmerGroup.position.z = Math.max(-18, Math.min(18, farmerGroup.position.z + (vz/len)*dist));
+    farmerGroup.position.x = Math.max(-WORLD_BOUND, Math.min(WORLD_BOUND, farmerGroup.position.x + (vx/len)*dist));
+    farmerGroup.position.z = Math.max(-WORLD_BOUND, Math.min(WORLD_BOUND, farmerGroup.position.z + (vz/len)*dist));
     farmerGroup.rotation.y = Math.atan2(vx, vz);
   }
 }
@@ -2809,7 +3647,7 @@ function updateContinuousMovement(dt) {
   joyState.moving = mag > 0.05;
   if (joyState.moving) {
     const speedScale = Math.min(1, mag);
-    moveRelative(ud, lr, 7.5 * speedScale * dt);
+    moveRelative(ud, lr, 9.0 * speedScale * dt);
   }
 }
 function handleKeyDown(e) {
@@ -2870,6 +3708,20 @@ function handleCanvasInteract(cx, cy) {
   }
   const allHits = raycaster.intersectObjects(worldGroup.children, true);
   if (allHits.find(h => h.object.userData.isWorkshop)) { openWorkshopModal(); return; }
+  const bakeHit = allHits.find(h => h.object.userData.isBakery);
+  if (bakeHit) {
+    farmerGroup.position.x = Math.max(-WORLD_BOUND, Math.min(WORLD_BOUND, bakeHit.point.x));
+    farmerGroup.position.z = Math.max(-WORLD_BOUND, Math.min(WORLD_BOUND, bakeHit.point.z + 1.2));
+    doAction_BakeBread(); return;
+  }
+  const pitchHit = allHits.find(h => h.object.userData.isPitch);
+  if (pitchHit) {
+    farmerGroup.position.x = Math.max(-WORLD_BOUND, Math.min(WORLD_BOUND, pitchHit.point.x));
+    farmerGroup.position.z = Math.max(-WORLD_BOUND, Math.min(WORLD_BOUND, pitchHit.point.z));
+    showTip(TIPS.kidBall);
+    showNotification('⚽ گۆۆۆڵ! منداڵان لە ساحەی دوو گۆڵیدا یاری دەکەن!');
+    starBurst(); playActionEffect(pitchHit.point.x, pitchHit.point.z, 0xFFD700); playChime(); return;
+  }
 
   const pHits = raycaster.intersectObjects(plotMeshes.map(pm => pm.soil));
   if (pHits.length > 0) {
@@ -2884,8 +3736,9 @@ function handleCanvasInteract(cx, cy) {
     const gHits = raycaster.intersectObject(groundMesh);
     if (gHits.length > 0) {
       const pt = gHits[0].point;
-      farmerGroup.position.x = Math.max(-18, Math.min(18, pt.x));
-      farmerGroup.position.z = Math.max(-18, Math.min(18, pt.z));
+      farmerGroup.position.x = Math.max(-WORLD_BOUND, Math.min(WORLD_BOUND, pt.x));
+      farmerGroup.position.z = Math.max(-WORLD_BOUND, Math.min(WORLD_BOUND, pt.z));
+      farmerGroup.position.y = getWalkY(farmerGroup.position.x, farmerGroup.position.z);
       if (state.currentAction === 'tree') { doPlantTree(pt.x, pt.z); updateHUD(); }
       else if (state.currentAction === 'feed') { doFeedNearest(); updateHUD(); }
     }
@@ -2927,6 +3780,23 @@ function animateWildlifeAndMill(time, dt) {
     bf.children[0].rotation.y = Math.sin(time * 14) * 0.7;
     bf.children[1].rotation.y = -Math.sin(time * 14) * 0.7;
   });
+  duckMeshes.forEach(d => {
+    const u = d.userData;
+    d.position.x = u.bx + Math.sin(time * 0.55 + u.phase) * 0.7;
+    d.position.z = u.bz + Math.cos(time * 0.42 + u.phase) * 0.35;
+    d.position.y = 0.22 + Math.sin(time * 2.5 + u.phase) * 0.04;
+    d.rotation.y = -Math.atan2(Math.sin(time * 0.42 + u.phase), Math.cos(time * 0.55 + u.phase));
+  });
+  swayMeshes.forEach((s, i) => {
+    s.rotation.z = Math.sin(time * 1.4 + i) * 0.06;
+  });
+  critterMeshes.forEach(c => {
+    const u = c.userData, ang = time * u.spd + u.ph;
+    c.position.x = u.bx + Math.cos(ang) * u.r;
+    c.position.z = u.bz + Math.sin(ang) * u.r * 0.7;
+    c.position.y = (u.by || 0) + (u.hop ? Math.abs(Math.sin(time * 4.5 + u.ph)) * 0.20 : Math.abs(Math.sin(time * 6 + u.ph)) * 0.04);
+    c.rotation.y = Math.atan2(-Math.sin(ang), Math.cos(ang));
+  });
 }
 function animatePersonLimbs(u, moving, time, phase=0, fest=false) {
   if (!u || !u.leftArm) return;
@@ -2945,42 +3815,51 @@ function animatePersonLimbs(u, moving, time, phase=0, fest=false) {
   u.leftLeg.rotation.x = -sw; u.rightLeg.rotation.x = sw;
 }
 function animateVillagers(time) {
-  const fest = !!getActiveFestival(state.day);
-  const ballU = (Math.sin(time * 1.6) + 1) * 0.5;
+  const fest = !!getActiveFestival(state.day), curCity = getCity();
+  // Active 2v2 soccer ball movement between both goals at (-6.0, 26.5)
+  const bx = -6.0 + Math.sin(time * 0.95) * 5.25;
+  const bz = 26.5 + Math.sin(time * 1.9) * 1.95;
+  const ballGoal = Math.abs(bx + 6.0) > 4.65;
   if (playBallMesh) {
-    playBallMesh.position.x = -5.2 + (-0.8 - (-5.2)) * ballU;
-    playBallMesh.position.z = 10.2 + (10.4 - 10.2) * ballU;
-    playBallMesh.position.y = 0.24 + Math.abs(Math.sin(ballU * Math.PI)) * 1.15;
-    playBallMesh.rotation.z -= 0.14; playBallMesh.rotation.x += 0.08;
+    playBallMesh.position.x = bx;
+    playBallMesh.position.z = bz;
+    playBallMesh.position.y = 0.28 + Math.abs(Math.sin(time * 3.8)) * (ballGoal ? 0.95 : 0.45);
+    playBallMesh.rotation.z -= 0.16; playBallMesh.rotation.x += 0.10;
   }
   if (swingPivot) swingPivot.rotation.x = Math.sin(time * 2.35) * 0.44;
 
   villagerMeshes.forEach(v => {
     const m = v.mesh;
     if (v.playMode === 'swing') return;
+    if (v.playMode === 'baking') {
+      const u = m.userData, sw = Math.sin(time * 4.5 + v.idx);
+      m.position.y = getGroundY(m.position.x, m.position.z, curCity) + Math.abs(sw) * 0.03;
+      m.rotation.y = (v.rot || 0) + sw * 0.14;
+      if (u.leftArm) {
+        u.leftArm.rotation.x = -0.85 + sw * 0.35; u.rightArm.rotation.x = -0.95 - sw * 0.35;
+        u.leftArm.rotation.z = -0.15; u.rightArm.rotation.z = 0.15;
+      }
+      return;
+    }
+    if (v.playMode === 'soccer') {
+      const tx = v.hx + (bx - v.hx) * v.followX + Math.sin(time * 1.8 + v.ph) * 0.65;
+      const tz = v.hz + (bz - v.hz) * v.followZ + Math.cos(time * 1.5 + v.ph) * 0.55;
+      m.position.x = tx; m.position.z = tz;
+      m.position.y = 0.08 + Math.abs(Math.sin(time * 9 + v.ph)) * (ballGoal ? 0.22 : 0.10);
+      m.rotation.y = Math.atan2(bx - tx, bz - tz);
+      const u = m.userData, nearBall = Math.hypot(bx - tx, bz - tz) < 1.8;
+      animatePersonLimbs(u, true, time * 1.2, v.ph, ballGoal || fest);
+      if (nearBall && u.rightLeg) u.rightLeg.rotation.x = -0.95;
+      return;
+    }
     if (v.playMode === 'chase') {
       const ang = time * v.spd + v.phase;
       const vx = -Math.sin(ang) * v.rx, vz = Math.cos(ang) * v.rz;
       m.position.x = v.cx + Math.cos(ang) * v.rx;
       m.position.z = v.cz + Math.sin(ang) * v.rz;
-      m.position.y = Math.abs(Math.sin(time * 10 + v.phase)) * 0.14;
+      m.position.y = getGroundY(m.position.x, m.position.z, curCity) + Math.abs(Math.sin(time * 10 + v.phase)) * 0.14;
       m.rotation.y = Math.atan2(vx, vz);
       animatePersonLimbs(m.userData, true, time * 1.25, v.phase, fest);
-      return;
-    }
-    if (v.playMode === 'ball') {
-      const u = m.userData, distToPlayer = v.ballSide === 1 ? 1 - ballU : ballU;
-      const kicking = distToPlayer < 0.22;
-      m.position.x = v.sx + Math.sin(time * 3 + v.idx) * 0.12;
-      m.position.y = Math.abs(Math.sin(time * 4.5 + v.idx)) * (kicking ? 0.16 : 0.06);
-      m.rotation.y = Math.atan2(v.ex - v.sx, v.ez - v.sz);
-      if (u.rightLeg) {
-        u.rightLeg.rotation.x = kicking ? -0.95 * (1 - distToPlayer / 0.22) : Math.sin(time * 4 + v.idx) * 0.15;
-        u.leftLeg.rotation.x = Math.cos(time * 4 + v.idx) * 0.12;
-        u.leftArm.rotation.z = -0.32; u.rightArm.rotation.z = 0.32;
-        u.leftArm.rotation.x = Math.sin(time * 5 + v.idx) * 0.35;
-        u.rightArm.rotation.x = -Math.sin(time * 5 + v.idx) * 0.35;
-      }
       return;
     }
     const moving = v.spd > 0;
@@ -2990,10 +3869,10 @@ function animateVillagers(time) {
       const vx = Math.cos(arg) * (v.ex - v.sx), vz = Math.cos(arg) * (v.ez - v.sz);
       m.position.x = v.sx + (v.ex - v.sx) * t;
       m.position.z = v.sz + (v.ez - v.sz) * t;
-      m.position.y = Math.abs(Math.sin(time * (fest ? 6.5 : 7.5) + v.phase)) * (fest ? 0.14 : 0.055);
+      m.position.y = getGroundY(m.position.x, m.position.z, curCity) + Math.abs(Math.sin(time * (fest ? 6.5 : 7.5) + v.phase)) * (fest ? 0.14 : 0.055);
       if (Math.hypot(vx, vz) > 0.02) m.rotation.y = Math.atan2(vx, vz);
     } else {
-      m.position.y = Math.abs(Math.sin(time * (fest ? 6.0 : 2.0) + v.idx)) * (fest ? 0.14 : 0.025);
+      m.position.y = getGroundY(m.position.x, m.position.z, curCity) + Math.abs(Math.sin(time * (fest ? 6.0 : 2.0) + v.idx)) * (fest ? 0.14 : 0.025);
       m.rotation.y = -0.65 + Math.sin(time * 0.65 + v.idx) * 0.25;
     }
     animatePersonLimbs(m.userData, moving, time, v.phase, fest);
@@ -3002,7 +3881,8 @@ function animateVillagers(time) {
 }
 function animateFarmer(time) {
   if (!farmerGroup) return;
-  farmerGroup.position.y = joyState.moving ? Math.abs(Math.sin(time * 11)) * 0.10 : Math.sin(time * 2.2) * 0.03;
+  const baseY = getWalkY(farmerGroup.position.x, farmerGroup.position.z);
+  farmerGroup.position.y = baseY + (joyState.moving ? Math.abs(Math.sin(time * 11)) * 0.10 : Math.sin(time * 2.2) * 0.03);
   animatePersonLimbs(farmerGroup.userData, joyState.moving, time, 0, false);
 }
 
@@ -3080,10 +3960,11 @@ function animate() {
 
   currentCamAngle += (state.camAngle - currentCamAngle) * 0.1;
   if (farmerGroup) {
-    const radius = 42.42;
+    const radius = 42.42, gy = getWalkY(farmerGroup.position.x, farmerGroup.position.z);
     camera.position.x += (farmerGroup.position.x + Math.cos(currentCamAngle) * radius - camera.position.x) * 0.08;
+    camera.position.y += (gy + 29 - camera.position.y) * 0.08;
     camera.position.z += (farmerGroup.position.z + Math.sin(currentCamAngle) * radius - camera.position.z) * 0.08;
-    camera.lookAt(farmerGroup.position.x, 0, farmerGroup.position.z);
+    camera.lookAt(farmerGroup.position.x, gy, farmerGroup.position.z);
   }
   renderer.render(scene, camera);
 }

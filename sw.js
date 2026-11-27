@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kurdistan-farm-v6-kids';
+const CACHE_NAME = 'kurdistan-farm-v6-bread';
 const ASSETS = [
   './',
   './index.html',
